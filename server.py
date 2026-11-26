@@ -53,16 +53,17 @@ DEB_DIR = os.path.join(BASE, "debs")
 SETTINGS_FILE = os.path.join(BASE, "settings.json")
 DOWNLOADS_CACHE_FILE = os.path.join(BASE, "downloads_cache.json")
 
-REGISTRY_URL = os.environ.get(
-    "CZ_REGISTRY_URL", "https://cardputerzero.github.io/generated/registry.json")
-
 JOB_LOG_CAP = 2000
 CMD_TIMEOUT = 1800
 
 # ---------------------------------------------------------------- 设置（持久化）
 
 SETTINGS_LOCK = threading.Lock()
-_SETTINGS_KEYS = ("ssh_host", "ssh_user", "ssh_pass", "adb")
+_SETTINGS_KEYS = ("ssh_host", "ssh_user", "ssh_pass", "adb", "github_token",
+                  "registry_url")
+
+DEFAULT_REGISTRY_URL = ("https://cardputerzero.github.io"
+                        "/generated/registry.json")
 
 
 def load_settings():
@@ -72,6 +73,9 @@ def load_settings():
         "ssh_user": os.environ.get("CZ_SSH_USER", ""),
         "ssh_pass": os.environ.get("CZ_SSH_PASS", ""),
         "adb": os.environ.get("CZ_ADB", ""),
+        "github_token": (os.environ.get("GITHUB_TOKEN")
+                         or os.environ.get("GH_TOKEN") or ""),
+        "registry_url": os.environ.get("CZ_REGISTRY_URL", DEFAULT_REGISTRY_URL),
     }
     try:
         with open(SETTINGS_FILE, encoding="utf-8") as f:
@@ -165,8 +169,9 @@ def fetch_registry(use_cache=True):
     if (use_cache and _REMOTE_CACHE["data"] is not None
             and now - _REMOTE_CACHE["at"] < 30):
         return _REMOTE_CACHE["data"]
-    sep = "&" if "?" in REGISTRY_URL else "?"
-    url = "%s%sts=%d" % (REGISTRY_URL, sep, int(now))
+    reg_url = load_settings()["registry_url"]
+    sep = "&" if "?" in reg_url else "?"
+    url = "%s%sts=%d" % (reg_url, sep, int(now))
     req = urllib.request.Request(url, headers={
         "Cache-Control": "no-cache", "User-Agent": "cz-apps-server/2.0"})
     with urllib.request.urlopen(req, timeout=60) as resp:
@@ -270,7 +275,7 @@ def build_artifacts(registry):
 
 
 def job_registry_refresh(job, _args):
-    jlog(job, "正在拉取注册表: %s" % REGISTRY_URL)
+    jlog(job, "正在拉取注册表: %s" % load_settings()["registry_url"])
     new = fetch_registry(use_cache=False)
     old = load_local_registry()
     diff = registry_diff(old, new)
@@ -344,8 +349,10 @@ def file_md5(path):
 
 # 商店 .deb 托管在 CardputerZero/packages 的滚动 release "apt-pool" 上，
 # GitHub API 的 download_count 即下载量（新版 Release 网页 UI 不显示该计数）。
+GH_RELEASE_URL = ("https://api.github.com/repos/CardputerZero/packages"
+                  "/releases/tags/apt-pool")
 GH_ASSETS_URL = ("https://api.github.com/repos/CardputerZero/packages"
-                 "/releases/tags/apt-pool/assets?per_page=100&page=%d")
+                 "/releases/%d/assets?per_page=100&page=%d")
 DOWNLOADS_TTL = 1800          # 缓存 30 分钟（未认证 GitHub API 限额 60 次/小时）
 
 
@@ -353,9 +360,10 @@ _GH_TOKEN_CACHE = {"token": None, "tried": False}
 
 
 def _gh_headers():
-    h = {"User-Agent": "cz-apps-server/2.0",
+    h = {"User-Agent": "cz-apps-server/2.1",
          "Accept": "application/vnd.github+json"}
-    token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
+    token = (load_settings().get("github_token")
+             or os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN"))
     if not token and not _GH_TOKEN_CACHE["tried"]:
         # 未配置令牌时尝试复用本机 gh CLI 登录令牌（避免未认证 60 次/小时限流）
         _GH_TOKEN_CACHE["tried"] = True
@@ -373,10 +381,15 @@ def _gh_headers():
 
 
 def fetch_download_counts():
-    """拉取 apt-pool 全部资产的下载计数 -> {文件名: 次数}。"""
+    """拉取 apt-pool 全部资产的下载计数 -> {文件名: 次数}。
+    注意：GitHub 资产列表接口只接受 release id，需先按 tag 查 id。"""
+    req = urllib.request.Request(GH_RELEASE_URL, headers=_gh_headers())
+    with urllib.request.urlopen(req, timeout=30) as resp:
+        release = json.loads(resp.read().decode("utf-8"))
+    release_id = int(release["id"])
     counts = {}
     for page in range(1, 10):
-        url = GH_ASSETS_URL % page
+        url = GH_ASSETS_URL % (release_id, page)
         req = urllib.request.Request(url, headers=_gh_headers())
         with urllib.request.urlopen(req, timeout=30) as resp:
             assets = json.loads(resp.read().decode("utf-8"))
@@ -422,10 +435,27 @@ def get_download_counts(refresh=False):
 
 
 def resolve_adb():
-    adb = load_settings().get("adb") or ""
-    if adb and os.path.exists(adb):
-        return adb
-    return shutil.which("adb") or (adb or "adb")
+    """解析 adb：设置值 > 环境变量 > PATH > 常见 SDK 安装位置自动探测。"""
+    cand = load_settings().get("adb") or ""
+    if cand and os.path.exists(cand):
+        return cand
+    found = shutil.which("adb")
+    if found:
+        return found
+    home = os.path.expanduser("~")
+    for p in (
+        os.path.join(os.environ.get("ANDROID_HOME", ""),
+                     "platform-tools", "adb"),
+        os.path.join(os.environ.get("ANDROID_SDK_ROOT", ""),
+                     "platform-tools", "adb"),
+        os.path.join(home, "Android", "Sdk", "platform-tools", "adb"),
+        os.path.join(home, "Library", "Android", "sdk", "platform-tools", "adb"),
+        os.path.join(home, "AppData", "Local", "Android", "Sdk",
+                     "platform-tools", "adb.exe"),
+    ):
+        if p and os.path.exists(p):
+            return p
+    return cand or "adb"
 
 
 def job_download(job, args):
@@ -485,7 +515,7 @@ def job_install_ssh(job, args):
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "cz-apps/2.0"
+    server_version = "cz-apps/1.0.1"
 
     def log_message(self, fmt, *args):     # 静默访问日志
         pass
@@ -556,9 +586,7 @@ class Handler(BaseHTTPRequestHandler):
             return
         if path == "/api/settings":
             s = load_settings()
-            self._json({"ok": True, "ssh_host": s["ssh_host"],
-                        "ssh_user": s["ssh_user"], "ssh_pass": s["ssh_pass"],
-                        "adb": s["adb"]})
+            self._json(dict({"ok": True}, **{k: s[k] for k in _SETTINGS_KEYS}))
             return
         if path.startswith("/api/job/"):
             job_id = path[len("/api/job/"):]
@@ -636,13 +664,16 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/settings":
             host = (body.get("ssh_host") or "").strip()
             user = (body.get("ssh_user") or "").strip()
+            reg = (body.get("registry_url") or "").strip()
             if not host or not user:
                 self._json({"ok": False, "error": "SSH 地址与用户名不能为空"}, 200)
                 return
+            if reg and not reg.startswith(("http://", "https://")):
+                self._json({"ok": False, "error": "注册表地址需以 http(s):// 开头"}, 200)
+                return
             saved = save_settings(body)
-            self._json({"ok": True, "ssh_host": saved["ssh_host"],
-                        "ssh_user": saved["ssh_user"],
-                        "ssh_pass": saved["ssh_pass"], "adb": saved["adb"]})
+            self._json(dict({"ok": True},
+                            **{k: saved[k] for k in _SETTINGS_KEYS}))
             return
         if path == "/api/ssh/test":
             self.api_ssh_test(body)
@@ -688,7 +719,7 @@ class Handler(BaseHTTPRequestHandler):
         cfg = load_settings()
         self._json({
             "ok": True,
-            "registry_url": REGISTRY_URL,
+            "registry_url": cfg["registry_url"],
             "registry_generated_at": gen_at,
             "adb": resolve_adb(),
             "adb_exists": os.path.exists(resolve_adb()) or bool(shutil.which("adb")),
@@ -783,7 +814,7 @@ def main():
     args = ap.parse_args()
 
     if not os.path.exists(REGISTRY_FILE):
-        print("本地无注册表快照，正在从 %s 拉取…" % REGISTRY_URL)
+        print("本地无注册表快照，正在从 %s 拉取…" % load_settings()["registry_url"])
         try:
             remote = fetch_registry(use_cache=False)
             with open(REGISTRY_FILE, "w", encoding="utf-8") as f:
@@ -806,7 +837,7 @@ def main():
         raise
     cfg = load_settings()
     print("Cardputer Zero 商店目录服务器: %s" % url)
-    print("  注册表: %s" % REGISTRY_URL)
+    print("  注册表: %s" % cfg["registry_url"])
     print("  ADB   : %s" % resolve_adb())
     print("  SSH   : %s@%s（可在网页「设备与部署」面板修改，持久化到 settings.json）"
           % (cfg["ssh_user"] or "?", cfg["ssh_host"] or "?"))

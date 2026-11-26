@@ -38,7 +38,7 @@
   /* ---------- header ---------- */
   header {
     padding: 42px 28px 26px;
-    max-width: 1280px; margin: 0 auto;
+    max-width: 1680px; margin: 0 auto;
   }
   .brand { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
   .logo {
@@ -108,7 +108,7 @@
 
   /* ---------- controls ---------- */
   .controls {
-    max-width: 1280px; margin: 0 auto; padding: 0 28px 10px;
+    max-width: 1680px; margin: 0 auto; padding: 0 28px 10px;
     position: sticky; top: 0; z-index: 30;
     background: var(--bg);
     padding-top: 14px;
@@ -147,16 +147,18 @@
 
   .result-bar {
     display: flex; justify-content: space-between; align-items: center;
-    max-width: 1280px; margin: 0 auto; padding: 12px 28px 4px;
+    max-width: 1680px; margin: 0 auto; padding: 12px 28px 4px;
     color: var(--ink-faint); font-size: 13.5px; flex-wrap: wrap; gap: 8px;
   }
 
   /* ---------- grid ---------- */
   .grid {
-    max-width: 1280px; margin: 0 auto; padding: 12px 28px 60px;
+    max-width: 1680px; margin: 0 auto; padding: 12px 28px 60px;
     display: grid; gap: 16px;
-    grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+    grid-template-columns: repeat(4, 1fr);
   }
+  @media (max-width: 1150px) { .grid { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 860px) { .grid { grid-template-columns: repeat(2, 1fr); } }
   .app-card {
     background: var(--card); border: 1px solid var(--line);
     border-radius: var(--radius); padding: 17px 18px;
@@ -299,7 +301,7 @@
   .set-row input.w-user { flex: 1 1 110px; }
   .set-row input.w-pass { flex: 1 1 130px; }
   .toast {
-    position: fixed; right: 18px; bottom: 18px; z-index: 300;
+    position: fixed; right: 18px; top: 18px; z-index: 300;
     max-width: 440px; padding: 12px 16px; border-radius: 10px;
     border: 1px solid var(--line); background: var(--card);
     font-size: 13.5px; display: none;
@@ -307,6 +309,27 @@
   .toast.show { display: block; }
   .toast.ok { border-color: #1f5c35; color: var(--ok); }
   .toast.err { border-color: #5c252a; color: var(--err); }
+
+  /* ---------- 悬浮日志按钮 / 控制台 ---------- */
+  .fab {
+    position: fixed; right: 20px; bottom: 20px; z-index: 250;
+    width: 52px; height: 52px; border-radius: 50%;
+    border: 1px solid var(--line); background: var(--accent); color: #fff;
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+  }
+  .fab:hover { border-color: var(--ink); }
+  .console-panel {
+    position: fixed; right: 20px; bottom: 84px; z-index: 240;
+    width: min(580px, calc(100vw - 40px)); display: none;
+    background: var(--bg2); border: 1px solid var(--line); border-radius: 12px;
+    padding: 10px 12px 12px;
+  }
+  .console-panel.open { display: block; }
+  .console-head {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 8px; font-size: 13px; color: var(--ink-dim);
+  }
+  .console-head .row-btns { gap: 6px; }
   .device-row {
     display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
     background: var(--card); border: 1px solid var(--line);
@@ -335,7 +358,7 @@
   .footer {
     text-align: center; color: var(--ink-faint); font-size: 12.5px;
     padding: 26px 20px 40px; border-top: 1px solid var(--line);
-    max-width: 1280px; margin: 0 auto;
+    max-width: 1680px; margin: 0 auto;
   }
 
   .lightbox {
@@ -396,7 +419,7 @@
       </div>
     </div>
     <div class="head-actions">
-      <button class="btn primary" onclick="openPanel()"><svg class="ic"><use href="#i-tool"></use></svg>设备与部署</button>
+      <button class="btn primary" onclick="openPanel()"><svg class="ic"><use href="#i-gear"></use></svg>设置</button>
       <span class="srv-pill" id="srvPill"><span class="dot"></span><span id="srvText">服务器检测中…</span></span>
     </div>
   </div>
@@ -452,7 +475,7 @@
 <div class="overlay" id="panelOverlay">
   <div class="modal">
     <button class="close-x" onclick="closePanel()"><svg class="ic"><use href="#i-x"></use></svg></button>
-    <div class="m-title"><svg class="ic lg"><use href="#i-tool"></use></svg>设备与部署</div>
+    <div class="m-title"><svg class="ic lg"><use href="#i-gear"></use></svg>设置</div>
     <div class="m-sub">由本地轻型服务器驱动（默认 127.0.0.1:11020）：ADB 检测 · 仓库更新 · DEB 下载 · 推送安装</div>
 
     <div class="m-section">
@@ -465,35 +488,34 @@
     </div>
 
     <div class="m-section">
-      <h3><svg class="ic"><use href="#i-globe"></use></svg>SSH 连接设置</h3>
+      <h3><svg class="ic"><use href="#i-globe"></use></svg>连接与凭据</h3>
       <div class="set-row">
         <input class="w-host" id="sshHost" placeholder="SSH 地址（IP 或主机名）" autocomplete="off">
         <input class="w-user" id="sshUser" placeholder="用户名" autocomplete="off">
         <input class="w-pass" id="sshPass" type="password" placeholder="密码" autocomplete="off">
-        <button class="btn primary" onclick="saveSsh()"><svg class="ic"><use href="#i-check"></use></svg>保存</button>
-        <button class="btn" onclick="testSsh()"><svg class="ic"><use href="#i-terminal"></use></svg>测试连接</button>
+      </div>
+      <div class="set-row" style="margin-top:8px">
+        <input class="w-host" id="regUrl" placeholder="注册表地址（默认官方 registry.json）" autocomplete="off">
+        <input class="w-pass" id="ghToken" type="password" placeholder="GitHub Token（可选，提高下载量限额）" autocomplete="off">
+      </div>
+      <div class="set-row" style="margin-top:8px">
+        <input class="w-host" id="adbPath" placeholder="adb 路径（留空自动探测）" autocomplete="off">
+        <button class="btn primary" onclick="saveSettings()"><svg class="ic"><use href="#i-check"></use></svg>保存设置</button>
+        <button class="btn" onclick="testSsh()"><svg class="ic"><use href="#i-terminal"></use></svg>测试 SSH 连接</button>
       </div>
       <div class="deploy-status" id="sshHint" style="margin-top:10px">设置保存在服务器端 settings.json（持久化，已忽略于 git）。修改后立即生效。</div>
     </div>
 
     <div class="m-section">
-      <h3><svg class="ic"><use href="#i-refresh"></use></svg>仓库更新</h3>
+      <h3><svg class="ic"><use href="#i-refresh"></use></svg>仓库与缓存</h3>
       <div class="row-btns">
         <button class="btn" onclick="checkUpdates()"><svg class="ic"><use href="#i-refresh"></use></svg>检查更新</button>
         <button class="btn primary" onclick="refreshRegistry()"><svg class="ic"><use href="#i-download"></use></svg>同步注册表并刷新网页</button>
+        <button class="btn" onclick="listDebs()"><svg class="ic"><use href="#i-box"></use></svg>查看 DEB 缓存</button>
+        <button class="btn" onclick="clearDebs()"><svg class="ic"><use href="#i-x"></use></svg>清理 DEB 缓存</button>
+        <button class="btn" onclick="refreshDownloads(true)"><svg class="ic"><use href="#i-download"></use></svg>刷新下载量</button>
       </div>
       <div id="updateResult" style="margin-top:10px"></div>
-    </div>
-
-    <div class="m-section">
-      <h3><svg class="ic"><use href="#i-terminal"></use></svg>部署日志</h3>
-      <div class="console" id="console"></div>
-      <div class="row-btns" style="margin-top:9px">
-        <button class="btn small" onclick="clearConsole()">清空日志</button>
-        <button class="btn small" onclick="listDebs()"><svg class="ic"><use href="#i-box"></use></svg>查看 DEB 缓存</button>
-        <button class="btn small" onclick="clearDebs()"><svg class="ic"><use href="#i-x"></use></svg>清理 DEB 缓存</button>
-        <button class="btn small" onclick="refreshDownloads(true)"><svg class="ic"><use href="#i-download"></use></svg>刷新下载量数据</button>
-      </div>
     </div>
 
     <div class="m-section">
@@ -501,6 +523,20 @@
       <div class="kv-grid" id="serverInfo"><div class="kv"><div class="k">状态</div><div class="v">加载中…</div></div></div>
     </div>
   </div>
+</div>
+
+<button class="fab" id="fabConsole" onclick="toggleConsole()" title="部署日志（点击展开 / 收纳）">
+  <svg class="ic lg"><use href="#i-terminal"></use></svg>
+</button>
+<div class="console-panel" id="consolePanel">
+  <div class="console-head">
+    <span><svg class="ic"><use href="#i-terminal"></use></svg> 部署日志</span>
+    <span class="row-btns">
+      <button class="btn small" onclick="clearConsole()">清空</button>
+      <button class="btn small" onclick="toggleConsole()"><svg class="ic"><use href="#i-x"></use></svg></button>
+    </span>
+  </div>
+  <div class="console" id="console"></div>
 </div>
 
 <div class="lightbox" id="lightbox"><img id="lightboxImg" alt="screenshot"></div>
@@ -538,12 +574,6 @@ const CAT_COLORS = {
   "Education":        "#a3e635",
   "Emulators":        "#c084fc",
   "Other":            "#94a3b8",
-};
-const CAT_ZH = {
-  "System Tools": "系统工具", "Radio & Comms": "无线电与通信", "Hardware & IoT": "硬件与物联网",
-  "Games": "游戏", "Media": "媒体", "Creative & Office": "创作与办公", "Security": "安全",
-  "Lifestyle": "生活", "AI": "人工智能", "Development": "开发", "Education": "教育",
-  "Emulators": "模拟器", "Other": "其他",
 };
 const PERM_ZH = {
   network: "网络", microphone: "麦克风", camera: "摄像头", additional_hardware: "附加硬件",
@@ -603,7 +633,7 @@ function buildChips() {
   html += cats.map(c => {
     const color = CAT_COLORS[c] || "#94a3b8";
     return `<div class="chip ${state.cat === c ? "active" : ""}" data-cat="${c}">
-      <span class="dot" style="background:${color}"></span>${c} <span style="opacity:.6;font-size:11px">${CAT_ZH[c] || ""}</span><span class="cnt">${counts[c]}</span></div>`;
+      <span class="dot" style="background:${color}"></span>${c}<span class="cnt">${counts[c]}</span></div>`;
   }).join("");
   const wrap = document.getElementById("chips");
   wrap.innerHTML = html;
@@ -676,7 +706,7 @@ function render() {
   const list = filtered();
   const grid = document.getElementById("grid");
   document.getElementById("count").textContent =
-    `共 ${list.length} 个应用${state.cat !== "ALL" ? "（" + state.cat + " / " + (CAT_ZH[state.cat]||"") + "）" : ""}` +
+    `共 ${list.length} 个应用${state.cat !== "ALL" ? "（" + state.cat + "）" : ""}` +
     (state.perm !== "ALL" ? `（权限：${state.perm === "NONE" ? "无权限需求" : PERM_ZH[state.perm] || state.perm}）` : "") +
     (state.query ? `，匹配 “${state.query}”` : "");
   if (!list.length) {
@@ -744,7 +774,7 @@ function openDetail(i) {
         <button class="btn" id="btnAdb" onclick="deploy('adb')">${ic("usb")}ADB 推送安装</button>
         <button class="btn primary" id="btnSsh" onclick="deploy('ssh')">${ic("terminal")}SSH 安装</button>
       </div>
-      <div class="deploy-status" id="deployStatus">就绪。安装前会自动下载 DEB 并做 md5 校验；ADB 安装目标可在「设备与部署」面板选择。</div>
+      <div class="deploy-status" id="deployStatus">就绪。安装前会自动下载 DEB 并做 md5 校验；ADB 安装目标可在「设置」面板选择，日志见右下角悬浮按钮。</div>
     </div>
 
     <div class="m-section">
@@ -762,7 +792,7 @@ function openDetail(i) {
         <div class="kv"><div class="k">许可证 LICENSE</div><div class="v">${a.lic || "—"}</div></div>
         <div class="kv"><div class="k">上架日期 PUBLISHED</div><div class="v">${a.pub}</div></div>
         <div class="kv"><div class="k">最近更新 UPDATED</div><div class="v">${a.upd}</div></div>
-        <div class="kv"><div class="k">分类 CATEGORY</div><div class="v">${a.c.map(c => `<span style="color:${CAT_COLORS[c]}">${c}（${CAT_ZH[c]||""}）</span>`).join("、")}</div></div>
+        <div class="kv"><div class="k">分类 CATEGORY</div><div class="v">${a.c.map(c => `<span style="color:${CAT_COLORS[c]}">${c}</span>`).join("、")}</div></div>
         <div class="kv"><div class="k">架构 ARCHITECTURE</div><div class="v">arm64（aarch64）</div></div>
       </div>
     </div>
@@ -1035,13 +1065,23 @@ async function refreshDownloads(force) {
   }
 }
 
-// ---------- 面板：SSH 设置 ----------
+// ---------- 面板：设置 ----------
 function setSshHint(text, cls) {
   const el = document.getElementById("sshHint");
   if (el) {
     el.innerHTML = text;
     el.className = "deploy-status " + (cls || "");
   }
+}
+function settingsForm() {
+  return {
+    ssh_host: document.getElementById("sshHost").value.trim(),
+    ssh_user: document.getElementById("sshUser").value.trim(),
+    ssh_pass: document.getElementById("sshPass").value,
+    adb: document.getElementById("adbPath").value.trim(),
+    github_token: document.getElementById("ghToken").value.trim(),
+    registry_url: document.getElementById("regUrl").value.trim(),
+  };
 }
 async function loadSsh() {
   try {
@@ -1050,32 +1090,28 @@ async function loadSsh() {
       document.getElementById("sshHost").value = r.ssh_host || "";
       document.getElementById("sshUser").value = r.ssh_user || "";
       document.getElementById("sshPass").value = r.ssh_pass || "";
+      document.getElementById("adbPath").value = r.adb || "";
+      document.getElementById("ghToken").value = r.github_token || "";
+      document.getElementById("regUrl").value = r.registry_url || "";
     }
   } catch (e) { /* 面板打开时静默失败，保存时再报错 */ }
 }
-async function saveSsh() {
-  const body = {
-    ssh_host: document.getElementById("sshHost").value.trim(),
-    ssh_user: document.getElementById("sshUser").value.trim(),
-    ssh_pass: document.getElementById("sshPass").value,
-  };
+async function saveSettings() {
+  const body = settingsForm();
   if (!(await ensureServer())) { setSshHint(HINT_OFFLINE, "err"); return; }
   try {
     const r = await api("POST", "/api/settings", body);
     if (!r.ok) { setSshHint("保存失败: " + (r.error || ""), "err"); return; }
-    setSshHint(`已保存并持久化到 settings.json：${r.ssh_user}@${r.ssh_host}`, "ok");
-    showToast(`SSH 设置已保存：${r.ssh_user}@${r.ssh_host}`, "ok");
+    setSshHint(`已保存并持久化到 settings.json：${r.ssh_user}@${r.ssh_host}` +
+      `${r.registry_url ? " · 注册表 " + r.registry_url : ""}`, "ok");
+    showToast(`设置已保存：${r.ssh_user}@${r.ssh_host}`, "ok");
     ensureServer(true);
   } catch (e) {
     setSshHint("保存失败: " + e.message, "err");
   }
 }
 async function testSsh() {
-  const body = {
-    ssh_host: document.getElementById("sshHost").value.trim(),
-    ssh_user: document.getElementById("sshUser").value.trim(),
-    ssh_pass: document.getElementById("sshPass").value,
-  };
+  const body = settingsForm();
   setSshHint(`${ic("spinner", "spin")}正在测试连接…`, "busy");
   if (!(await ensureServer())) { setSshHint(HINT_OFFLINE, "err"); return; }
   try {
@@ -1088,6 +1124,11 @@ async function testSsh() {
   } catch (e) {
     setSshHint("测试失败: " + e.message, "err");
   }
+}
+
+// ---------- 悬浮日志 ----------
+function toggleConsole() {
+  document.getElementById("consolePanel").classList.toggle("open");
 }
 
 // ---------- 提示气泡 ----------
@@ -1120,7 +1161,7 @@ async function deploy(kind) {
   const paths = { download: "/api/deb/download", adb: "/api/install/adb", ssh: "/api/install/ssh" };
   const btns = ["btnDl", "btnAdb", "btnSsh"].map(id => document.getElementById(id));
   btns.forEach(b => { if (b) b.disabled = true; });
-  setDeployStatus(`正在${labels[kind]}：${a.t} v${a.v} …（日志见「设备与部署」面板）`, "busy", "spinner");
+  setDeployStatus(`正在${labels[kind]}：${a.t} v${a.v} …（日志见右下角悬浮按钮）`, "busy", "spinner");
   const sp = document.querySelector("#deployStatus .ic");
   if (sp) sp.classList.add("spin");
   clog(`>>> ${labels[kind]}: ${a.t} v${a.v} (${filename})`, "hl");
