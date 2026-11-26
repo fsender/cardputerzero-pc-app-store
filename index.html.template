@@ -424,17 +424,24 @@
   <div class="brand">
     <div class="logo">C0</div>
     <div style="flex:1;min-width:260px">
-      <h1>Cardputer Zero 软件商店 · 应用目录</h1>
+      <h1 data-i18n="appTitle">Cardputer Zero 软件商店 · 应用目录</h1>
       <div class="subtitle">
-        社区仓库 <a href="https://github.com/CardputerZero/packages" target="_blank" rel="noopener">CardputerZero/packages</a>
-        官方注册表 · 全部应用均通过审核
+        <span data-i18n="subPre">社区仓库</span>
+        <a href="https://github.com/CardputerZero/packages" target="_blank" rel="noopener">CardputerZero/packages</a>
+        <span data-i18n="subPost">官方注册表 · 全部应用均通过审核</span>
         <span class="badge-live"><span class="pulse"></span>live registry</span>
-        <div style="margin-top:2px">数据生成时间 <span id="genAt">—</span></div>
+        <div style="margin-top:2px"><span data-i18n="genAt">数据生成时间</span> <span id="genAt">—</span></div>
       </div>
     </div>
     <div class="head-actions">
-      <button class="btn primary" onclick="openPanel()"><svg class="ic"><use href="#i-gear"></use></svg>设置</button>
-      <span class="srv-pill" id="srvPill"><span class="dot"></span><span id="srvText">服务器检测中…</span></span>
+      <div style="display:flex;gap:8px;align-items:center">
+        <select id="lang" onchange="setLang(this.value)">
+          <option value="zh">Language: 中文</option>
+          <option value="en">Language: English</option>
+        </select>
+        <button class="btn primary" onclick="openPanel()"><svg class="ic"><use href="#i-gear"></use></svg><span data-i18n="btnSettings">设置</span></button>
+      </div>
+      <span class="srv-pill" id="srvPill"><span class="dot"></span><span id="srvText" data-i18n="srvChecking">服务器检测中…</span></span>
     </div>
   </div>
   <div class="stats" id="stats"></div>
@@ -443,25 +450,25 @@
 <div class="controls">
   <div class="search-row">
     <select id="scope" title="查找范围">
-      <option value="all">查找：全部字段</option>
-      <option value="name">查找：仅应用名</option>
-      <option value="desc">查找：仅描述</option>
-      <option value="author">查找：仅作者</option>
-      <option value="pkg">查找：仅包名</option>
+      <option value="all" data-i18n="scopeAll">查找：全部字段</option>
+      <option value="name" data-i18n="scopeName">查找：仅应用名</option>
+      <option value="desc" data-i18n="scopeDesc">查找：仅描述</option>
+      <option value="author" data-i18n="scopeAuthor">查找：仅作者</option>
+      <option value="pkg" data-i18n="scopePkg">查找：仅包名</option>
     </select>
     <div class="search-box">
       <span class="ico"><svg class="ic"><use href="#i-search"></use></svg></span>
-      <input id="search" type="search" placeholder="搜索应用名 / 描述 / 作者 / 包名…（支持中英文）">
+      <input id="search" type="search" data-i18n-ph="searchPh" placeholder="搜索应用名 / 描述 / 作者 / 包名…（支持中英文）">
     </div>
     <select id="sort">
-      <option value="default">排序：默认（类别）</option>
-      <option value="name">排序：名称 A→Z</option>
-      <option value="updated">排序：最近更新</option>
-      <option value="published">排序：最新上架</option>
-      <option value="downloads">排序：下载量多→少</option>
-      <option value="size">排序：体积大→小</option>
-      <option value="sizeAsc">排序：体积小→大</option>
-      <option value="author">排序：作者</option>
+      <option value="default" data-i18n="sortDefault">排序：默认（类别）</option>
+      <option value="name" data-i18n="sortName">排序：名称 A→Z</option>
+      <option value="updated" data-i18n="sortUpdated">排序：最近更新</option>
+      <option value="published" data-i18n="sortPublished">排序：最新上架</option>
+      <option value="downloads" data-i18n="sortDownloads">排序：下载量多→少</option>
+      <option value="size" data-i18n="sortSize">排序：体积大→小</option>
+      <option value="sizeAsc" data-i18n="sortSizeAsc">排序：体积小→大</option>
+      <option value="author" data-i18n="sortAuthor">排序：作者</option>
     </select>
   </div>
   <div class="chip-row" id="chips"></div>
@@ -469,16 +476,16 @@
 
 <div class="result-bar">
   <div id="count"></div>
-  <div>点击卡片查看详情与部署 · 权限图标仅在详情页展示</div>
+  <div data-i18n="resultHint">点击卡片查看详情与部署 · 权限图标仅在详情页展示</div>
 </div>
 
 <div class="grid" id="grid"></div>
 
 <div class="footer">
-  Cardputer Zero（SKU C154 / C155）社区应用生态一览 · 数据来源：
-  <a href="https://cardputerzero.github.io/generated/registry.json" target="_blank" rel="noopener">官方 registry.json</a> ·
-  <a href="https://github.com/CardputerZero/packages" target="_blank" rel="noopener">packages 仓库</a> ·
-  <a href="https://cardputer.cc/" target="_blank" rel="noopener">cardputer.cc 应用商店</a>
+  <span data-i18n="footer">Cardputer Zero（SKU C154 / C155）社区应用生态一览 · 数据来源：</span>
+  <a href="https://cardputerzero.github.io/generated/registry.json" target="_blank" rel="noopener">registry.json</a> ·
+  <a href="https://github.com/CardputerZero/packages" target="_blank" rel="noopener">CardputerZero/packages</a> ·
+  <a href="https://cardputer.cc/" target="_blank" rel="noopener">cardputer.cc</a>
 </div>
 
 <div class="overlay" id="overlay">
@@ -488,64 +495,64 @@
 <div class="overlay" id="panelOverlay">
   <div class="modal">
     <button class="close-x" onclick="closePanel()"><svg class="ic"><use href="#i-x"></use></svg></button>
-    <div class="m-title"><svg class="ic lg"><use href="#i-gear"></use></svg>设置</div>
-    <div class="m-sub">由本地轻型服务器驱动（默认 127.0.0.1:11020）：ADB 检测 · 仓库更新 · DEB 下载 · 推送安装</div>
+    <div class="m-title"><svg class="ic lg"><use href="#i-gear"></use></svg><span data-i18n="panelTitle">设置</span></div>
+    <div class="m-sub" data-i18n="panelSub">由本地轻型服务器驱动（默认 127.0.0.1:11020）：ADB 检测 · 仓库更新 · DEB 下载 · 推送安装</div>
 
     <div class="m-section">
-      <h3><svg class="ic"><use href="#i-phone"></use></svg>ADB 设备连接</h3>
+      <h3><svg class="ic"><use href="#i-phone"></use></svg><span data-i18n="secAdb">ADB 设备连接</span></h3>
       <div class="row-btns">
-        <button class="btn" onclick="checkAdb()"><svg class="ic"><use href="#i-search"></use></svg>检查 ADB 设备</button>
-        <span class="deploy-status" id="adbHint" style="margin-top:0;flex:1;min-width:200px">未检查。点击按钮列出 adb devices 结果。</span>
+        <button class="btn" onclick="checkAdb()"><svg class="ic"><use href="#i-search"></use></svg><span data-i18n="btnCheckAdb">检查 ADB 设备</span></button>
+        <span class="deploy-status" id="adbHint" style="margin-top:0;flex:1;min-width:200px" data-i18n="adbHint">未检查。点击按钮列出 adb devices 结果。</span>
       </div>
       <div id="adbResult" style="margin-top:10px"></div>
     </div>
 
     <div class="m-section">
-      <h3><svg class="ic"><use href="#i-globe"></use></svg>连接与凭据</h3>
+      <h3><svg class="ic"><use href="#i-globe"></use></svg><span data-i18n="secConn">连接与凭据</span></h3>
       <div class="set-row">
-        <input class="w-host" id="sshHost" placeholder="SSH 地址（IP 或主机名）" autocomplete="off">
-        <input class="w-user" id="sshUser" placeholder="用户名" autocomplete="off">
-        <input class="w-pass" id="sshPass" type="password" placeholder="密码" autocomplete="off">
+        <input class="w-host" id="sshHost" data-i18n-ph="phSshHost" placeholder="SSH 地址（IP 或主机名）" autocomplete="off">
+        <input class="w-user" id="sshUser" data-i18n-ph="phSshUser" placeholder="用户名" autocomplete="off">
+        <input class="w-pass" id="sshPass" type="password" data-i18n-ph="phSshPass" placeholder="密码" autocomplete="off">
       </div>
       <div class="set-row" style="margin-top:8px">
-        <input class="w-host" id="regUrl" placeholder="注册表地址（默认官方 registry.json）" autocomplete="off">
-        <input class="w-pass" id="ghToken" type="password" placeholder="GitHub Token（可选，提高下载量限额）" autocomplete="off">
+        <input class="w-host" id="regUrl" data-i18n-ph="phReg" placeholder="注册表地址（默认官方 registry.json）" autocomplete="off">
+        <input class="w-pass" id="ghToken" type="password" data-i18n-ph="phToken" placeholder="GitHub Token（可选，提高下载量限额）" autocomplete="off">
       </div>
       <div class="set-row" style="margin-top:8px">
-        <input class="w-host" id="adbPath" placeholder="adb 路径（留空自动探测）" autocomplete="off">
-        <button class="btn primary" onclick="saveSettings()"><svg class="ic"><use href="#i-check"></use></svg>保存设置</button>
-        <button class="btn" onclick="testSsh()"><svg class="ic"><use href="#i-terminal"></use></svg>测试 SSH 连接</button>
+        <input class="w-host" id="adbPath" data-i18n-ph="phAdb" placeholder="adb 路径（留空自动探测）" autocomplete="off">
+        <button class="btn primary" onclick="saveSettings()"><svg class="ic"><use href="#i-check"></use></svg><span data-i18n="btnSave">保存设置</span></button>
+        <button class="btn" onclick="testSsh()"><svg class="ic"><use href="#i-terminal"></use></svg><span data-i18n="btnTestSsh">测试 SSH 连接</span></button>
       </div>
-      <div class="deploy-status" id="sshHint" style="margin-top:10px">设置保存在服务器端 settings.json（持久化，已忽略于 git）。修改后立即生效。</div>
+      <div class="deploy-status" id="sshHint" style="margin-top:10px" data-i18n="sshHintDefault">设置保存在服务器端 settings.json（持久化，已忽略于 git）。修改后立即生效。</div>
     </div>
 
     <div class="m-section">
-      <h3><svg class="ic"><use href="#i-refresh"></use></svg>仓库与缓存</h3>
+      <h3><svg class="ic"><use href="#i-refresh"></use></svg><span data-i18n="secRepo">仓库与缓存</span></h3>
       <div class="row-btns">
-        <button class="btn" onclick="checkUpdates()"><svg class="ic"><use href="#i-refresh"></use></svg>检查更新</button>
-        <button class="btn primary" onclick="refreshRegistry()"><svg class="ic"><use href="#i-download"></use></svg>同步注册表并刷新网页</button>
-        <button class="btn" onclick="listDebs()"><svg class="ic"><use href="#i-box"></use></svg>查看 DEB 缓存</button>
-        <button class="btn" onclick="clearDebs()"><svg class="ic"><use href="#i-x"></use></svg>清理 DEB 缓存</button>
-        <button class="btn" onclick="refreshDownloads(true)"><svg class="ic"><use href="#i-download"></use></svg>刷新下载量</button>
+        <button class="btn" onclick="checkUpdates()"><svg class="ic"><use href="#i-refresh"></use></svg><span data-i18n="btnCheckUpd">检查更新</span></button>
+        <button class="btn primary" onclick="refreshRegistry()"><svg class="ic"><use href="#i-download"></use></svg><span data-i18n="btnSync">同步注册表并刷新网页</span></button>
+        <button class="btn" onclick="listDebs()"><svg class="ic"><use href="#i-box"></use></svg><span data-i18n="btnViewDebs">查看 DEB 缓存</span></button>
+        <button class="btn" onclick="clearDebs()"><svg class="ic"><use href="#i-x"></use></svg><span data-i18n="btnClearDebs">清理 DEB 缓存</span></button>
+        <button class="btn" onclick="refreshDownloads(true)"><svg class="ic"><use href="#i-download"></use></svg><span data-i18n="btnRefreshDl">刷新下载量</span></button>
       </div>
       <div id="updateResult" style="margin-top:10px"></div>
     </div>
 
     <div class="m-section">
-      <h3><svg class="ic"><use href="#i-gear"></use></svg>服务器信息</h3>
+      <h3><svg class="ic"><use href="#i-gear"></use></svg><span data-i18n="secSrv">服务器信息</span></h3>
       <div class="kv-grid" id="serverInfo"><div class="kv"><div class="k">状态</div><div class="v">加载中…</div></div></div>
     </div>
   </div>
 </div>
 
-<button class="fab" id="fabConsole" onclick="toggleConsole()" title="部署日志（点击展开 / 收纳）">
+<button class="fab" id="fabConsole" onclick="toggleConsole()" title="Deploy log">
   <svg class="ic lg"><use href="#i-terminal"></use></svg>
 </button>
 <div class="console-panel" id="consolePanel">
   <div class="console-head">
-    <span><svg class="ic"><use href="#i-terminal"></use></svg> 部署日志</span>
+    <span><svg class="ic"><use href="#i-terminal"></use></svg> <span data-i18n="consoleTitle">部署日志</span></span>
     <span class="row-btns">
-      <button class="btn small" onclick="clearConsole()">清空</button>
+      <button class="btn small" onclick="clearConsole()"><span data-i18n="btnClear">清空</span></button>
       <button class="btn small" onclick="toggleConsole()"><svg class="ic"><use href="#i-x"></use></svg></button>
     </span>
   </div>
@@ -557,6 +564,205 @@
 <script>
 const APPS = __DATA__;
 const GEN_AT = "__GEN_AT__";
+
+// ---------- 多语言（中文 / English） ----------
+const I18N = {
+  zh: {
+    appTitle: "Cardputer Zero 软件商店 · 应用目录",
+    subPre: "社区仓库", subPost: "官方注册表 · 全部应用均通过审核",
+    genAt: "数据生成时间",
+    btnSettings: "设置",
+    srvChecking: "服务器检测中…", srvOnline: "服务器在线", srvOffline: "服务器未运行",
+    searchPh: "搜索应用名 / 描述 / 作者 / 包名…（支持中英文）",
+    scopeAll: "查找：全部字段", scopeName: "查找：仅应用名", scopeDesc: "查找：仅描述",
+    scopeAuthor: "查找：仅作者", scopePkg: "查找：仅包名",
+    sortDefault: "排序：默认（类别）", sortName: "排序：名称 A→Z", sortUpdated: "排序：最近更新",
+    sortPublished: "排序：最新上架", sortDownloads: "排序：下载量多→少",
+    sortSize: "排序：体积大→小", sortSizeAsc: "排序：体积小→大", sortAuthor: "排序：作者",
+    resultHint: "点击卡片查看详情与部署 · 权限图标仅在详情页展示",
+    footer: "Cardputer Zero（SKU C154 / C155）社区应用生态一览 · 数据来源：",
+    stApps: "应用总数", stCats: "类别", stDevs: "开发者", stSize: "安装包合计",
+    stZh: "含中文简介", stDeb: "Debian 软件包", stDl: "累计下载",
+    catAll: "类别: 全部", fav: "收藏",
+    countFmt: (n) => `共 ${n} 个应用`, catTag: (s) => `（类别：${s}）`,
+    onlyFav: "（仅收藏）", matchQ: (q) => `，匹配 “${q}”`,
+    emptyTitle: "找不到符合要求的APP",
+    emptyHint: "没有符合筛选条件的应用，试试减少筛选条件或换个关键词",
+    updated: "更新",
+    dlTip: "下载量（GitHub Release 统计）",
+    // 详情
+    secDeploy: "部署 · Deploy", secDesc: "简介 · Description", secPkg: "包信息 · Package",
+    secPerm: "权限 · Permissions", secShots: "截图 · Screenshots", secDep: "依赖 · Depends",
+    linkSrc: "源码仓库", linkStore: "应用商店仓库", favYes: "已收藏", favNo: "收藏",
+    shareCode: "分享码",
+    kvPkg: "DEBIAN 包名", kvVer: "版本 VERSION", kvSize: "体积 SIZE", kvDl: "下载量 DOWNLOADS",
+    kvLic: "许可证 LICENSE", kvPub: "上架日期 PUBLISHED", kvUpd: "最近更新 UPDATED",
+    kvCat: "分类 CATEGORY", kvArch: "架构 ARCHITECTURE",
+    // 部署
+    btnDl: "下载 DEB", btnAdb: "ADB 推送安装", btnSsh: "SSH 安装",
+    deployReady: "就绪。安装前会自动下载 DEB 并做 md5 校验；ADB 安装目标可在「设置」面板选择，日志见右下角悬浮按钮。",
+    deployBusy: (l, a, v) => `正在${l}：${a} v${v} …（日志见右下角悬浮按钮）`,
+    deployOk: (l, f, tgt) => `${l}成功：${f}${tgt}${""}`,
+    deployErr: (l, e) => `${l}失败：${e}`,
+    // 设置面板
+    panelTitle: "设置",
+    panelSub: "由本地轻型服务器驱动（默认 127.0.0.1:11020）：ADB 检测 · 仓库更新 · DEB 下载 · 推送安装",
+    secAdb: "ADB 设备连接", btnCheckAdb: "检查 ADB 设备",
+    adbHint: "未检查。点击按钮列出 adb devices 结果。",
+    adbChecking: "检查中…",
+    adbFound: (n) => `发现 ${n} 台设备`,
+    adbNone: "没有检测到设备。请检查 USB 连接并在设备 Settings → Developer → ADB 开启。",
+    btnPick: "选为安装目标", btnPicked: "已选为安装目标",
+    secConn: "连接与凭据",
+    phSshHost: "SSH 地址（IP 或主机名）", phSshUser: "用户名", phSshPass: "密码",
+    phReg: "注册表地址（默认官方 registry.json）", phToken: "GitHub Token（可选，提高下载量限额）",
+    phAdb: "adb 路径（留空自动探测）",
+    btnSave: "保存设置", btnTestSsh: "测试 SSH 连接",
+    sshHintDefault: "设置保存在服务器端 settings.json（持久化，已忽略于 git）。修改后立即生效。",
+    sshTesting: "正在测试连接…", sshOk: (tgt) => `连接成功：${tgt}`,
+    sshFail: (e) => `连接失败：${e}`,
+    secRepo: "仓库与缓存",
+    btnCheckUpd: "检查更新", btnSync: "同步注册表并刷新网页",
+    btnViewDebs: "查看 DEB 缓存", btnClearDebs: "清理 DEB 缓存", btnRefreshDl: "刷新下载量",
+    secSrv: "服务器信息",
+    kvReg: "注册表地址", kvRegAt: "本地注册表生成时间", kvAdb: "ADB",
+    kvSsh: "SSH 目标", kvDeb: "DEB 缓存", kvTpl: "网页模板",
+    consoleTitle: "部署日志", btnClear: "清空",
+    hintOffline: "无法连接本地服务器（127.0.0.1:11020）。请在终端执行 <code>python3 server.py --port 11020</code>（或 <code>bash start.sh</code>）启动后重试。",
+    // 日志/提示
+    logDebEmpty: "DEB 缓存为空", logDebList: (n) => `DEB 缓存（${n} 个）:`,
+    logDebCleared: (n, s) => `DEB 缓存已清理：删除 ${n} 个文件，释放 ${s}`,
+    logDlUpdated: (n, s) => `下载量数据已更新（${n} 个包，累计 ${s} 次）`,
+    logDlFail: "下载量获取失败: ", logReqFail: "请求失败: ",
+    logAdbTarget: (s) => `ADB 安装目标已选: ${s}`, logAdbAuto: "ADB 安装目标: 自动（默认设备）",
+    logSyncStart: "开始同步注册表…", logSyncDone: "注册表同步完成，即将刷新页面…",
+    logSyncFail: "注册表同步失败",
+    updChecking: "检查中…", updLocal: "本地注册表", updRemote: "远程注册表",
+    updLatest: "已是最新，无新增 / 升级 / 移除。",
+    updAdded: "新增", updUpdated: "升级", updRemoved: "移除",
+    updApply: "点击「同步注册表并刷新网页」应用变更。",
+    toastSaved: (s) => `设置已保存：${s}`, toastCleared: (s) => `DEB 缓存已清理，释放 ${s}`,
+    toastFavOn: (c) => `已收藏 ${c}`, toastFavOff: (c) => `已取消收藏 ${c}`,
+    toastFavFail: "收藏失败: ",
+  },
+  en: {
+    appTitle: "Cardputer Zero App Store · Catalog",
+    subPre: "Community registry", subPost: "Official registry · all apps reviewed",
+    genAt: "Data generated",
+    btnSettings: "Settings",
+    srvChecking: "Checking server…", srvOnline: "Server online", srvOffline: "Server offline",
+    searchPh: "Search name / description / author / package…",
+    scopeAll: "Find: all fields", scopeName: "Find: name only", scopeDesc: "Find: description only",
+    scopeAuthor: "Find: author only", scopePkg: "Find: package only",
+    sortDefault: "Sort: default (category)", sortName: "Sort: name A→Z", sortUpdated: "Sort: recently updated",
+    sortPublished: "Sort: newly published", sortDownloads: "Sort: most downloads",
+    sortSize: "Sort: size large→small", sortSizeAsc: "Sort: size small→large", sortAuthor: "Sort: author",
+    resultHint: "Click a card for details & deploy · permission icons shown in details only",
+    footer: "Cardputer Zero (SKU C154 / C155) community app catalog · Data from:",
+    stApps: "Apps", stCats: "Categories", stDevs: "Developers", stSize: "Total size",
+    stZh: "With Chinese summary", stDeb: "Debian packages", stDl: "Total downloads",
+    catAll: "Category: All", fav: "Favorites",
+    countFmt: (n) => `${n} apps`, catTag: (s) => ` (categories: ${s})`,
+    onlyFav: " (favorites only)", matchQ: (q) => `, matching “${q}”`,
+    emptyTitle: "No matching apps found",
+    emptyHint: "No app satisfies the current filters. Try fewer filters or another keyword.",
+    updated: "Updated",
+    dlTip: "Downloads (GitHub Release stats)",
+    secDeploy: "Deploy", secDesc: "Description", secPkg: "Package",
+    secPerm: "Permissions", secShots: "Screenshots", secDep: "Depends",
+    linkSrc: "Source repo", linkStore: "Store repo", favYes: "Favorited", favNo: "Favorite",
+    shareCode: "Share code",
+    kvPkg: "DEBIAN PACKAGE", kvVer: "VERSION", kvSize: "SIZE", kvDl: "DOWNLOADS",
+    kvLic: "LICENSE", kvPub: "PUBLISHED", kvUpd: "UPDATED",
+    kvCat: "CATEGORY", kvArch: "ARCHITECTURE",
+    btnDl: "Download DEB", btnAdb: "ADB install", btnSsh: "SSH install",
+    deployReady: "Ready. DEB is downloaded and md5-verified before install; pick the ADB target in Settings. Logs via the floating button.",
+    deployBusy: (l, a, v) => `${l} in progress: ${a} v${v} … (log via floating button)`,
+    deployOk: (l, f, tgt) => `${l} succeeded: ${f}${tgt}`,
+    deployErr: (l, e) => `${l} failed: ${e}`,
+    panelTitle: "Settings",
+    panelSub: "Driven by the local lightweight server (default 127.0.0.1:11020): ADB · registry sync · DEB download · install",
+    secAdb: "ADB Devices", btnCheckAdb: "Check ADB devices",
+    adbHint: "Not checked. Click the button to list adb devices.",
+    adbChecking: "Checking…",
+    adbFound: (n) => `${n} device(s) found`,
+    adbNone: "No device found. Check the USB connection and enable Settings → Developer → ADB on the device.",
+    btnPick: "Use as target", btnPicked: "Target selected",
+    secConn: "Connection & Credentials",
+    phSshHost: "SSH host (IP or hostname)", phSshUser: "Username", phSshPass: "Password",
+    phReg: "Registry URL (default: official registry.json)", phToken: "GitHub Token (optional, raises rate limit)",
+    phAdb: "adb path (leave empty for auto-detect)",
+    btnSave: "Save settings", btnTestSsh: "Test SSH",
+    sshHintDefault: "Settings are persisted server-side in settings.json (git-ignored). Changes apply immediately.",
+    sshTesting: "Testing connection…", sshOk: (tgt) => `Connected: ${tgt}`,
+    sshFail: (e) => `Connection failed: ${e}`,
+    secRepo: "Registry & Cache",
+    btnCheckUpd: "Check updates", btnSync: "Sync registry & reload",
+    btnViewDebs: "View DEB cache", btnClearDebs: "Clear DEB cache", btnRefreshDl: "Refresh downloads",
+    secSrv: "Server Info",
+    kvReg: "Registry URL", kvRegAt: "Registry generated", kvAdb: "ADB",
+    kvSsh: "SSH target", kvDeb: "DEB cache", kvTpl: "Template",
+    consoleTitle: "Deploy Log", btnClear: "Clear",
+    hintOffline: "Cannot reach the local server (127.0.0.1:11020). Run <code>python3 server.py --port 11020</code> (or <code>bash start.sh</code>) and retry.",
+    logDebEmpty: "DEB cache is empty", logDebList: (n) => `DEB cache (${n}):`,
+    logDebCleared: (n, s) => `DEB cache cleared: ${n} file(s) removed, ${s} freed`,
+    logDlUpdated: (n, s) => `Download stats updated (${n} packages, ${s} total)`,
+    logDlFail: "Failed to fetch download stats: ", logReqFail: "Request failed: ",
+    logAdbTarget: (s) => `ADB target selected: ${s}`, logAdbAuto: "ADB target: auto (default device)",
+    logSyncStart: "Syncing registry…", logSyncDone: "Registry synced, reloading page…",
+    logSyncFail: "Registry sync failed",
+    updChecking: "Checking…", updLocal: "Local registry", updRemote: "Remote registry",
+    updLatest: "Already up to date — no additions / updates / removals.",
+    updAdded: "Added", updUpdated: "Updated", updRemoved: "Removed",
+    updApply: "Click “Sync registry & reload” to apply changes.",
+    toastSaved: (s) => `Settings saved: ${s}`, toastCleared: (s) => `DEB cache cleared, ${s} freed`,
+    toastFavOn: (c) => `Favorited ${c}`, toastFavOff: (c) => `Removed ${c} from favorites`,
+    toastFavFail: "Favorite failed: ",
+  },
+};
+Object.assign(I18N.zh, {
+  perms: { network: "网络", microphone: "麦克风", camera: "摄像头", additional_hardware: "附加硬件",
+           background_service: "后台服务", imu: "IMU 传感器", external_display: "外接显示" },
+  badgeNew: "新", badgeUpd: "升", badgeRem: "删",
+  adbCallFail: "adb 调用失败", saveFail: "保存失败: ", testFail: "测试失败: ",
+  savedMsg: (u, h) => `已保存并持久化到 settings.json：${u}@${h}`,
+  confirmClearDebs: "确定清理全部 DEB 缓存？（下次安装会重新下载）",
+  clearFail: "清理失败: ", errUnknown: "未知错误",
+  errNotJson: "响应不是 JSON", errNoServer: "服务器不可达", errStartJob: "无法启动任务",
+  favToggle: "收藏 / 取消收藏", regNone: "（无）",
+});
+Object.assign(I18N.en, {
+  perms: { network: "Network", microphone: "Microphone", camera: "Camera", additional_hardware: "Additional hardware",
+           background_service: "Background service", imu: "IMU sensor", external_display: "External display" },
+  badgeNew: "ADD", badgeUpd: "UPD", badgeRem: "DEL",
+  adbCallFail: "adb call failed", saveFail: "Save failed: ", testFail: "Test failed: ",
+  savedMsg: (u, h) => `Saved & persisted to settings.json: ${u}@${h}`,
+  confirmClearDebs: "Clear the whole DEB cache? (it will be re-downloaded on next install)",
+  clearFail: "Clear failed: ", errUnknown: "unknown error",
+  errNotJson: "response is not JSON", errNoServer: "server unreachable", errStartJob: "failed to start job",
+  favToggle: "Favorite / unfavorite", regNone: "(none)",
+});
+function permName(p) { return ((I18N[lang] || I18N.zh).perms || {})[p] || p; }
+let lang = "zh";
+try { lang = localStorage.getItem("cz_lang") === "en" ? "en" : "zh"; } catch (e) {}
+function t(key) {
+  const d = I18N[lang] || I18N.zh;
+  return key in d ? d[key] : (I18N.zh[key] ?? key);
+}
+function applyLang() {
+  document.documentElement.lang = (lang === "en") ? "en" : "zh-CN";
+  document.title = t("appTitle");
+  document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll("[data-i18n-ph]").forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
+}
+function setLang(v) {
+  lang = (v === "en") ? "en" : "zh";
+  try { localStorage.setItem("cz_lang", lang); } catch (e) {}
+  applyLang();
+  buildStats(); buildChips(); render();
+  if (serverOk === true) ensureServer(true);
+  if (currentApp) { const i = APPS.indexOf(currentApp); closeDetail(); openDetail(i); }
+}
 
 // API 地址自动探测：优先同源相对路径，失败自动回退到绝对地址。
 // 兼容三种打开方式：http://127.0.0.1:11020 直开、file:// 双击、
@@ -587,10 +793,6 @@ const CAT_COLORS = {
   "Education":        "#a3e635",
   "Emulators":        "#c084fc",
   "Other":            "#94a3b8",
-};
-const PERM_ZH = {
-  network: "网络", microphone: "麦克风", camera: "摄像头", additional_hardware: "附加硬件",
-  background_service: "后台服务", imu: "IMU 传感器", external_display: "外接显示",
 };
 const PERM_ICON = {
   network: "globe", microphone: "mic", camera: "camera", additional_hardware: "cpu",
@@ -624,13 +826,13 @@ function buildStats() {
     authors.add(a.au); size += a.sz;
   }
   const stats = [
-    [APPS.length, "应用总数"],
-    [cats.size, "类别"],
-    [authors.size, "开发者"],
-    [fmtSize(size), "安装包合计"],
-    [APPS.filter(a => a.zh).length, "含中文简介"],
-    [new Set(APPS.map(a => a.pkg)).size, "Debian 软件包"],
-    [fmtCount(DL.total), "累计下载"],
+    [APPS.length, t("stApps")],
+    [cats.size, t("stCats")],
+    [authors.size, t("stDevs")],
+    [fmtSize(size), t("stSize")],
+    [APPS.filter(a => a.zh).length, t("stZh")],
+    [new Set(APPS.map(a => a.pkg)).size, t("stDeb")],
+    [fmtCount(DL.total), t("stDl")],
   ];
   document.getElementById("stats").innerHTML = stats.map(([n, l]) =>
     `<div class="stat"><div class="num">${n}</div><div class="lbl">${l}</div></div>`).join("");
@@ -643,9 +845,9 @@ function buildChips() {
   for (const a of APPS) for (const c of a.c) counts[c] = (counts[c] || 0) + 1;
   const cats = Object.keys(counts).sort((x, y) => counts[y] - counts[x]);
   let html = `<div class="chip ${state.cats.size === 0 ? "active" : ""}" data-cat="__ALL__">
-      <span class="dot" style="background:#4da3ff"></span>类别: 全部<span class="cnt">${APPS.length}</span></div>`;
+      <span class="dot" style="background:#4da3ff"></span>${t("catAll")}<span class="cnt">${APPS.length}</span></div>`;
   html += `<div class="chip fav-chip ${state.fav ? "active on" : ""}" data-fav="1">
-      <svg class="ic" style="width:.95em;height:.95em;margin-right:5px;vertical-align:-.15em"><use href="#i-star"></use></svg>收藏<span class="cnt">${favCodes.size}</span></div>`;
+      <svg class="ic" style="width:.95em;height:.95em;margin-right:5px;vertical-align:-.15em"><use href="#i-star"></use></svg>${t("fav")}<span class="cnt">${favCodes.size}</span></div>`;
   html += cats.map(c => {
     const color = CAT_COLORS[c] || "#94a3b8";
     return `<div class="chip ${state.cats.has(c) ? "active" : ""}" data-cat="${c}">
@@ -710,17 +912,17 @@ function render() {
   const grid = document.getElementById("grid");
   const cats = [...state.cats];
   document.getElementById("count").textContent =
-    `共 ${list.length} 个应用${cats.length ? "（类别：" + cats.join(" + ") + "）" : ""}` +
-    (state.fav ? "（仅收藏）" : "") +
-    (state.query ? `，匹配 “${state.query}”` : "");
+    t("countFmt")(list.length) + (cats.length ? t("catTag")(cats.join(" + ")) : "") +
+    (state.fav ? t("onlyFav") : "") +
+    (state.query ? t("matchQ")(state.query) : "");
   if (!list.length) {
-    grid.innerHTML = `<div class="empty"><div style="font-size:24px;font-weight:800">找不到</div>
-      <div style="margin-top:8px;font-size:13.5px">没有符合筛选条件的应用，试试减少筛选条件或换个关键词</div></div>`;
+    grid.innerHTML = `<div class="empty"><div style="font-size:24px;font-weight:800">${t("emptyTitle")}</div>
+      <div style="margin-top:8px;font-size:13.5px">${t("emptyHint")}</div></div>`;
     return;
   }
   grid.innerHTML = list.map((a) => `
     <div class="app-card" data-i="${APPS.indexOf(a)}">
-      ${a.sc ? `<button class="fav-star ${favCodes.has(a.sc.toUpperCase()) ? "on" : ""}" title="收藏 / 取消收藏" onclick="event.stopPropagation();toggleFav('${a.sc}')">${ic("star")}</button>` : ""}
+      ${a.sc ? `<button class="fav-star ${favCodes.has(a.sc.toUpperCase()) ? "on" : ""}" title="${t("favToggle")}" onclick="event.stopPropagation();toggleFav('${a.sc}')">${ic("star")}</button>` : ""}
       <div class="app-head">
         ${a.icon ? `<img class="app-icon" loading="lazy" src="${a.icon}" onerror="this.outerHTML='<div class=\\'app-icon ph\\' style=\\'background:${CAT_COLORS[a.c[0]]||'#4da3ff'}\\'>${a.t[0].toUpperCase()}</div>'">` : placeholderIcon(a, "")}
         <div style="min-width:0">
@@ -732,14 +934,14 @@ function render() {
       <div class="app-summary">${a.s}</div>
       <div class="tags">
         ${a.c.map(c => `<span class="tag" style="background:${CAT_COLORS[c]}22;color:${CAT_COLORS[c]};border-color:${CAT_COLORS[c]}55">${c}</span>`).join("")}
-        ${a.p.slice(0,3).map(p => `<span class="tag perm" title="${PERM_ZH[p] || p}">${ic(PERM_ICON[p] || "lock")} ${PERM_ZH[p] || p}</span>`).join("")}
+        ${a.p.slice(0,3).map(p => `<span class="tag perm" title="${permName(p)}">${ic(PERM_ICON[p] || "lock")} ${permName(p)}</span>`).join("")}
         ${a.p.length > 3 ? `<span class="tag perm">+${a.p.length - 3}</span>` : ""}
       </div>
       <div class="app-meta">
         <span class="ver">v${a.v}</span>
-        <span title="下载量（GitHub Release 统计）">${ic("download")} ${fmtCount(dlCount(a))}</span>
+        <span title="${t("dlTip")}">${ic("download")} ${fmtCount(dlCount(a))}</span>
         <span>${fmtSize(a.sz)}</span>
-        <span>更新 ${a.upd}</span>
+        <span>${t("updated")} ${a.upd}</span>
       </div>
     </div>`).join("");
   grid.querySelectorAll(".app-card").forEach(el =>
@@ -750,11 +952,11 @@ function render() {
 function openDetail(i) {
   const a = APPS[i];
   currentApp = a;
-  const allPerms = Object.keys(PERM_ZH);
+  const allPerms = Object.keys(PERM_ICON);
   const permHtml = allPerms.map(p =>
     a.p.includes(p)
-      ? `<span class="perm-pill">${ic(PERM_ICON[p])} ${PERM_ZH[p]}</span>`
-      : `<span class="perm-pill none">${ic(PERM_ICON[p])} ${PERM_ZH[p]} ${ic("x")}</span>`).join("");
+      ? `<span class="perm-pill">${ic(PERM_ICON[p])} ${permName(p)}</span>`
+      : `<span class="perm-pill none">${ic(PERM_ICON[p])} ${permName(p)} ${ic("x")}</span>`).join("");
   const m = document.getElementById("modal");
   m.innerHTML = `
     <button class="close-x" onclick="closeDetail()">${ic("x")}</button>
@@ -766,56 +968,56 @@ function openDetail(i) {
         <div class="m-sub">${a.s}</div>
         <div class="m-sub" style="margin-top:7px">by <b>${a.au}</b>${a.gh ? ` · <a href="https://github.com/${a.gh}" target="_blank" rel="noopener">@${a.gh}</a>` : ""}</div>
         <div class="m-links">
-          ${a.src ? `<a href="${a.src}" target="_blank" rel="noopener">${ic("code")}源码仓库</a>` : ""}
-          <a href="https://github.com/CardputerZero/packages" target="_blank" rel="noopener">${ic("cart")}应用商店仓库</a>
-          ${a.sc ? `<a href="javascript:void(0)" onclick="toggleFav('${a.sc}')" style="color:${favCodes.has(a.sc.toUpperCase()) ? "var(--warn)" : "var(--ink-dim)"}">${ic("star")}<span id="favLabel">${favCodes.has(a.sc.toUpperCase()) ? "已收藏" : "收藏"}</span></a>` : ""}
-          ${a.sc ? `<span style="color:var(--ink-faint)">分享码 <b style="color:var(--accent)">${a.sc}</b></span>` : ""}
+          ${a.src ? `<a href="${a.src}" target="_blank" rel="noopener">${ic("code")}${t("linkSrc")}</a>` : ""}
+          <a href="https://github.com/CardputerZero/packages" target="_blank" rel="noopener">${ic("cart")}${t("linkStore")}</a>
+          ${a.sc ? `<a href="javascript:void(0)" onclick="toggleFav('${a.sc}')" style="color:${favCodes.has(a.sc.toUpperCase()) ? "var(--warn)" : "var(--ink-dim)"}">${ic("star")}<span id="favLabel">${favCodes.has(a.sc.toUpperCase()) ? t("favYes") : t("favNo")}</span></a>` : ""}
+          ${a.sc ? `<span style="color:var(--ink-faint)">${t("shareCode")} <b style="color:var(--accent)">${a.sc}</b></span>` : ""}
         </div>
       </div>
     </div>
 
     <div class="m-section">
-      <h3>${ic("download")}部署 · Deploy</h3>
+      <h3>${ic("download")}${t("secDeploy")}</h3>
       <div class="row-btns">
-        <button class="btn" id="btnDl" onclick="deploy('download')">${ic("box")}下载 DEB</button>
-        <button class="btn" id="btnAdb" onclick="deploy('adb')">${ic("usb")}ADB 推送安装</button>
-        <button class="btn primary" id="btnSsh" onclick="deploy('ssh')">${ic("terminal")}SSH 安装</button>
+        <button class="btn" id="btnDl" onclick="deploy('download')">${ic("box")}${t("btnDl")}</button>
+        <button class="btn" id="btnAdb" onclick="deploy('adb')">${ic("usb")}${t("btnAdb")}</button>
+        <button class="btn primary" id="btnSsh" onclick="deploy('ssh')">${ic("terminal")}${t("btnSsh")}</button>
       </div>
-      <div class="deploy-status" id="deployStatus">就绪。安装前会自动下载 DEB 并做 md5 校验；ADB 安装目标可在「设置」面板选择，日志见右下角悬浮按钮。</div>
+      <div class="deploy-status" id="deployStatus">${t("deployReady")}</div>
     </div>
 
     <div class="m-section">
-      <h3>简介 · Description</h3>
+      <h3>${t("secDesc")}</h3>
       <div class="m-desc">${a.d}</div>
     </div>
 
     <div class="m-section">
-      <h3>${ic("box")}包信息 · Package</h3>
+      <h3>${ic("box")}${t("secPkg")}</h3>
       <div class="kv-grid">
-        <div class="kv"><div class="k">DEBIAN 包名</div><div class="v">${a.pkg}</div></div>
-        <div class="kv"><div class="k">版本 VERSION</div><div class="v" style="color:var(--accent)">v${a.v}</div></div>
-        <div class="kv"><div class="k">体积 SIZE</div><div class="v">${fmtSize(a.sz)} (${a.sz.toLocaleString()} bytes)</div></div>
-        <div class="kv"><div class="k">下载量 DOWNLOADS</div><div class="v">${ic("download")} ${fmtCount(dlCount(a))} <span style="font-size:11px;color:var(--ink-faint)">GitHub Release 统计</span></div></div>
-        <div class="kv"><div class="k">许可证 LICENSE</div><div class="v">${a.lic || "—"}</div></div>
-        <div class="kv"><div class="k">上架日期 PUBLISHED</div><div class="v">${a.pub}</div></div>
-        <div class="kv"><div class="k">最近更新 UPDATED</div><div class="v">${a.upd}</div></div>
-        <div class="kv"><div class="k">分类 CATEGORY</div><div class="v">${a.c.map(c => `<span style="color:${CAT_COLORS[c]}">${c}</span>`).join("、")}</div></div>
-        <div class="kv"><div class="k">架构 ARCHITECTURE</div><div class="v">arm64（aarch64）</div></div>
+        <div class="kv"><div class="k">${t("kvPkg")}</div><div class="v">${a.pkg}</div></div>
+        <div class="kv"><div class="k">${t("kvVer")}</div><div class="v" style="color:var(--accent)">v${a.v}</div></div>
+        <div class="kv"><div class="k">${t("kvSize")}</div><div class="v">${fmtSize(a.sz)} (${a.sz.toLocaleString()} bytes)</div></div>
+        <div class="kv"><div class="k">${t("kvDl")}</div><div class="v">${ic("download")} ${fmtCount(dlCount(a))} <span style="font-size:11px;color:var(--ink-faint)">GitHub Release</span></div></div>
+        <div class="kv"><div class="k">${t("kvLic")}</div><div class="v">${a.lic || "—"}</div></div>
+        <div class="kv"><div class="k">${t("kvPub")}</div><div class="v">${a.pub}</div></div>
+        <div class="kv"><div class="k">${t("kvUpd")}</div><div class="v">${a.upd}</div></div>
+        <div class="kv"><div class="k">${t("kvCat")}</div><div class="v">${a.c.map(c => `<span style="color:${CAT_COLORS[c]}">${c}</span>`).join(lang === "en" ? ", " : "、")}</div></div>
+        <div class="kv"><div class="k">${t("kvArch")}</div><div class="v">arm64（aarch64）</div></div>
       </div>
     </div>
 
     <div class="m-section">
-      <h3>${ic("lock")}权限 · Permissions</h3>
+      <h3>${ic("lock")}${t("secPerm")}</h3>
       <div class="perm-list">${permHtml}</div>
     </div>
 
     ${a.shots.length ? `<div class="m-section">
-      <h3>${ic("camera")}截图 · Screenshots</h3>
+      <h3>${ic("camera")}${t("secShots")}</h3>
       <div class="shots">${a.shots.map(s => `<img loading="lazy" src="${s}" onclick="openLightbox('${s}')" alt="screenshot">`).join("")}</div>
     </div>` : ""}
 
     ${a.dep ? `<div class="m-section">
-      <h3>依赖 · Depends</h3>
+      <h3>${t("secDep")}</h3>
       <div class="dep">${a.dep}</div>
     </div>` : ""}
   `;
@@ -848,13 +1050,13 @@ async function api(method, path, body) {
         apiBaseTried = base;
         return data;
       }
-      lastErr = new Error("响应不是 JSON");
+      lastErr = new Error(t("errNotJson"));
     } catch (e) {
       lastErr = e;
     }
   }
   apiBaseTried = null;    // 全部失败，下次重新探测
-  throw lastErr || new Error("服务器不可达");
+  throw lastErr || new Error(t("errNoServer"));
 }
 
 function clog(line, cls) {
@@ -884,7 +1086,7 @@ function setServerPill(ok, text) {
 
 async function runJob(path, body, onLine) {
   const start = await api("POST", path, body);
-  if (!start.ok) throw new Error(start.error || "无法启动任务");
+  if (!start.ok) throw new Error(start.error || t("errStartJob"));
   let since = 0;
   for (;;) {
     await new Promise(r => setTimeout(r, 700));
@@ -905,35 +1107,35 @@ async function ensureServer(force) {
     serverOk = !!st.ok;
     if (serverOk) {
       renderServerInfo(st);
-      setServerPill(true, "服务器在线");
+      setServerPill(true, t("srvOnline"));
     }
   } catch (e) {
     serverOk = null;        // 失败不缓存，下次点击重试
-    setServerPill(false, "服务器未运行");
+    setServerPill(false, t("srvOffline"));
   }
   return serverOk === true;
 }
 
-const HINT_OFFLINE = `无法连接本地服务器（127.0.0.1:11020）。请在终端执行 <code>python3 server.py --port 11020</code>（或 <code>bash start.sh</code>）启动后重试。`;
+const HINT_OFFLINE = () => t("hintOffline");
 
 function renderServerInfo(st) {
   document.getElementById("serverInfo").innerHTML = `
-    <div class="kv"><div class="k">注册表地址</div><div class="v">${st.registry_url}</div></div>
-    <div class="kv"><div class="k">本地注册表生成时间</div><div class="v">${st.registry_generated_at || "—"}</div></div>
-    <div class="kv"><div class="k">ADB</div><div class="v">${st.adb} ${st.adb_exists ? `<span class="ok-text">${ic("check")}</span>` : `<span class="err-text">${ic("x")}</span>`}</div></div>
-    <div class="kv"><div class="k">SSH 目标</div><div class="v">${st.ssh_target}</div></div>
-    <div class="kv"><div class="k">DEB 缓存</div><div class="v">${st.deb_cache.count} 个 / ${fmtSize(st.deb_cache.bytes)}</div></div>
-    <div class="kv"><div class="k">网页模板</div><div class="v">${st.template}</div></div>`;
+    <div class="kv"><div class="k">${t("kvReg")}</div><div class="v">${st.registry_url}</div></div>
+    <div class="kv"><div class="k">${t("kvRegAt")}</div><div class="v">${st.registry_generated_at || "—"}</div></div>
+    <div class="kv"><div class="k">${t("kvAdb")}</div><div class="v">${st.adb} ${st.adb_exists ? `<span class="ok-text">${ic("check")}</span>` : `<span class="err-text">${ic("x")}</span>`}</div></div>
+    <div class="kv"><div class="k">${t("kvSsh")}</div><div class="v">${st.ssh_target}</div></div>
+    <div class="kv"><div class="k">${t("kvDeb")}</div><div class="v">${st.deb_cache.count} · ${fmtSize(st.deb_cache.bytes)}</div></div>
+    <div class="kv"><div class="k">${t("kvTpl")}</div><div class="v">${st.template}</div></div>`;
 }
 
 // ---------- 面板：ADB ----------
 async function checkAdb() {
   const hint = document.getElementById("adbHint");
-  hint.innerHTML = `${ic("spinner", "spin")}检查中…`;
+  hint.innerHTML = `${ic("spinner", "spin")}${t("adbChecking")}`;
   hint.className = "deploy-status busy";
   if (!(await ensureServer())) {
     hint.className = "deploy-status err";
-    hint.innerHTML = ic("x") + "<span>" + HINT_OFFLINE + "</span>";
+    hint.innerHTML = ic("x") + "<span>" + HINT_OFFLINE() + "</span>";
     return;
   }
   try {
@@ -941,14 +1143,14 @@ async function checkAdb() {
     const box = document.getElementById("adbResult");
     if (!r.ok) {
       hint.className = "deploy-status err";
-      hint.innerHTML = ic("x") + "<span>" + (r.error || "adb 调用失败") + "</span>";
+      hint.innerHTML = ic("x") + "<span>" + (r.error || t("adbCallFail")) + "</span>";
       return;
     }
     hint.className = "deploy-status " + (r.devices.length ? "ok" : "busy");
     hint.innerHTML = (r.devices.length ? ic("check") : ic("alert")) + `<span>${
       r.devices.length
-        ? `发现 ${r.devices.length} 台设备（adb: ${r.adb}）`
-        : "没有检测到设备。请检查 USB 连接并在设备 Settings → Developer → ADB 开启。"
+        ? `${t("adbFound")(r.devices.length)}（adb: ${r.adb}）`
+        : t("adbNone")
     }</span>`;
     box.innerHTML = r.devices.map(d => `
       <div class="device-row">
@@ -956,25 +1158,25 @@ async function checkAdb() {
         <span class="serial">${d.serial}</span>
         <span style="color:var(--ink-dim)">${d.state}${d.model ? " · " + d.model : ""}${d.product ? " · " + d.product : ""}</span>
         ${d.state === "device" ? `<button class="btn small ${state.serial === d.serial ? "primary" : ""}"
-          onclick="pickSerial('${d.serial}')">${ic("check")}${state.serial === d.serial ? "已选为安装目标" : "选为安装目标"}</button>` : ""}
+          onclick="pickSerial('${d.serial}')">${ic("check")}${state.serial === d.serial ? t("btnPicked") : t("btnPick")}</button>` : ""}
       </div>`).join("") + (r.devices.length ? "" : `<pre class="console" style="height:auto">${(r.raw || "").replace(/</g, "&lt;")}</pre>`);
   } catch (e) {
     hint.className = "deploy-status err";
-    hint.innerHTML = ic("x") + "<span>请求失败: " + e.message + "</span>";
+    hint.innerHTML = ic("x") + "<span>" + t("logReqFail") + e.message + "</span>";
   }
 }
 function pickSerial(serial) {
   state.serial = (state.serial === serial) ? "" : serial;
-  clog(state.serial ? `ADB 安装目标已选: ${state.serial}` : "ADB 安装目标: 自动（默认设备）");
+  clog(state.serial ? t("logAdbTarget")(state.serial) : t("logAdbAuto"));
   checkAdb();
 }
 
 // ---------- 面板：仓库更新 ----------
 async function checkUpdates() {
   const box = document.getElementById("updateResult");
-  box.innerHTML = `<div class="upd-line">${ic("spinner", "spin")}检查中…</div>`;
+  box.innerHTML = `<div class="upd-line">${ic("spinner", "spin")}${t("updChecking")}</div>`;
   if (!(await ensureServer())) {
-    box.innerHTML = `<div class="upd-line rem">${ic("x")}<span>${HINT_OFFLINE}</span></div>`;
+    box.innerHTML = `<div class="upd-line rem">${ic("x")}<span>${HINT_OFFLINE()}</span></div>`;
     return;
   }
   try {
@@ -984,22 +1186,22 @@ async function checkUpdates() {
       return;
     }
     let html = `
-      <div class="upd-line">本地注册表: <b>${d.local_generated_at || "（无）"}</b>（${d.local_count} 个应用）</div>
-      <div class="upd-line">远程注册表: <b>${d.remote_generated_at || "（无）"}</b>（${d.remote_count} 个应用）</div>`;
+      <div class="upd-line">${t("updLocal")}: <b>${d.local_generated_at || "—"}</b>（${d.local_count}）</div>
+      <div class="upd-line">${t("updRemote")}: <b>${d.remote_generated_at || "—"}</b>（${d.remote_count}）</div>`;
     if (!d.has_changes) {
-      html += `<div class="upd-line new">${ic("check")}已是最新，无新增 / 升级 / 移除。</div>`;
+      html += `<div class="upd-line new">${ic("check")}${t("updLatest")}</div>`;
     } else {
-      html += `<div class="upd-line"><span class="badge b-new">新</span>新增 ${d.added.length}
-        <span class="badge b-upd">升</span>升级 ${d.updated.length}
-        <span class="badge b-rem">删</span>移除 ${d.removed.length}</div>`;
-      html += d.added.slice(0, 15).map(a => `<div class="upd-line new"><span class="badge b-new">新</span>${a.title} ${a.version}</div>`).join("");
-      html += d.updated.slice(0, 15).map(a => `<div class="upd-line upd"><span class="badge b-upd">升</span>${a.title}: ${a.old} → ${a.new}</div>`).join("");
-      html += d.removed.slice(0, 10).map(a => `<div class="upd-line rem"><span class="badge b-rem">删</span>${a.title} ${a.version}</div>`).join("");
-      html += `<div class="upd-line" style="color:var(--ink-faint)">点击「同步注册表并刷新网页」应用变更。</div>`;
+      html += `<div class="upd-line"><span class="badge b-new">${t("badgeNew")}</span>${t("updAdded")} ${d.added.length}
+        <span class="badge b-upd">${t("badgeUpd")}</span>${t("updUpdated")} ${d.updated.length}
+        <span class="badge b-rem">${t("badgeRem")}</span>${t("updRemoved")} ${d.removed.length}</div>`;
+      html += d.added.slice(0, 15).map(a => `<div class="upd-line new"><span class="badge b-new">${t("badgeNew")}</span>${a.title} ${a.version}</div>`).join("");
+      html += d.updated.slice(0, 15).map(a => `<div class="upd-line upd"><span class="badge b-upd">${t("badgeUpd")}</span>${a.title}: ${a.old} → ${a.new}</div>`).join("");
+      html += d.removed.slice(0, 10).map(a => `<div class="upd-line rem"><span class="badge b-rem">${t("badgeRem")}</span>${a.title} ${a.version}</div>`).join("");
+      html += `<div class="upd-line" style="color:var(--ink-faint)">${t("updApply")}</div>`;
     }
     box.innerHTML = html;
   } catch (e) {
-    box.innerHTML = `<div class="upd-line rem">${ic("x")}<span>请求失败: ${e.message}</span></div>`;
+    box.innerHTML = `<div class="upd-line rem">${ic("x")}<span>${t("logReqFail")}${e.message}</span></div>`;
   }
 }
 
@@ -1007,48 +1209,48 @@ async function refreshRegistry() {
   if (!(await ensureServer())) {
     openPanel();
     document.getElementById("updateResult").innerHTML =
-      `<div class="upd-line rem">${ic("x")}<span>${HINT_OFFLINE}</span></div>`;
+      `<div class="upd-line rem">${ic("x")}<span>${HINT_OFFLINE()}</span></div>`;
     return;
   }
-  clog("开始同步注册表…", "hl");
+  clog(t("logSyncStart"), "hl");
   openPanel();
   try {
     const st = await runJob("/api/registry/refresh", {});
     if (st.status === "done") {
-      clog("注册表同步完成，即将刷新页面…", "hl");
+      clog(t("logSyncDone"), "hl");
       setTimeout(() => location.reload(), 1500);
     } else {
-      clog("注册表同步失败，见上方日志", "err");
+      clog(t("logSyncFail"), "err");
     }
   } catch (e) {
-    clog("注册表同步失败: " + e.message, "err");
+    clog(t("logSyncFail") + ": " + e.message, "err");
   }
 }
 
 // ---------- 面板：DEB 缓存 ----------
 async function listDebs() {
-  if (!(await ensureServer())) { clog(HINT_OFFLINE, "err"); return; }
+  if (!(await ensureServer())) { clog(HINT_OFFLINE(), "err"); return; }
   try {
     const r = await api("GET", "/api/debs");
-    if (!r.debs.length) { clog("DEB 缓存为空"); return; }
-    clog(`DEB 缓存（${r.debs.length} 个）:`, "hl");
+    if (!r.debs.length) { clog(t("logDebEmpty")); return; }
+    clog(t("logDebList")(r.debs.length), "hl");
     r.debs.forEach(d => clog(`  ${d.file}  ${fmtSize(d.size)}`));
   } catch (e) {
-    clog("查询失败: " + e.message, "err");
+    clog(t("logReqFail") + e.message, "err");
   }
 }
 
 async function clearDebs() {
-  if (!(await ensureServer())) { clog(HINT_OFFLINE, "err"); return; }
-  if (!confirm("确定清理全部 DEB 缓存？（下次安装会重新下载）")) return;
+  if (!(await ensureServer())) { clog(HINT_OFFLINE(), "err"); return; }
+  if (!confirm(t("confirmClearDebs"))) return;
   try {
     const r = await api("POST", "/api/deb/clear", {});
-    if (!r.ok) { clog("清理失败: " + (r.error || ""), "err"); return; }
-    clog(`DEB 缓存已清理：删除 ${r.removed} 个文件，释放 ${fmtSize(r.freed_bytes)}`, "hl");
-    showToast(`DEB 缓存已清理，释放 ${fmtSize(r.freed_bytes)}`, "ok");
+    if (!r.ok) { clog(t("clearFail") + (r.error || ""), "err"); return; }
+    clog(t("logDebCleared")(r.removed, fmtSize(r.freed_bytes)), "hl");
+    showToast(t("toastCleared")(fmtSize(r.freed_bytes)), "ok");
     ensureServer(true);
   } catch (e) {
-    clog("清理失败: " + e.message, "err");
+    clog(t("clearFail") + e.message, "err");
   }
 }
 
@@ -1061,14 +1263,14 @@ async function refreshDownloads(force) {
       buildStats();
       render();
       if (force) {
-        const t = `下载量数据已更新（${Object.keys(DL.counts).length} 个包，累计 ${fmtCount(DL.total)} 次）`;
-        clog(t, "hl"); showToast(t, "ok");
+        const msg = t("logDlUpdated")(Object.keys(DL.counts).length, fmtCount(DL.total));
+        clog(msg, "hl"); showToast(msg, "ok");
       }
       return;
     }
-    if (force) { clog("下载量获取失败: " + (r.error || ""), "err"); }
+    if (force) { clog(t("logDlFail") + (r.error || ""), "err"); }
   } catch (e) {
-    if (force) { clog("下载量获取失败: " + e.message, "err"); }
+    if (force) { clog(t("logDlFail") + e.message, "err"); }
   }
 }
 
@@ -1087,19 +1289,19 @@ async function toggleFav(sc) {
   if (!sc) return;
   try {
     const r = await api("POST", "/api/favorites", { action: "toggle", share_code: sc });
-    if (!r.ok) { showToast("收藏失败: " + (r.error || ""), "err"); return; }
+    if (!r.ok) { showToast(t("toastFavFail") + (r.error || ""), "err"); return; }
     favCodes = new Set((r.codes || []).map(c => c.toUpperCase()));
     const on = favCodes.has(sc.toUpperCase());
     buildChips();
     render();
-    showToast(on ? `已收藏 ${sc}` : `已取消收藏 ${sc}`, "ok");
+    showToast(on ? t("toastFavOn")(sc) : t("toastFavOff")(sc), "ok");
     const lbl = document.getElementById("favLabel");
     if (lbl && currentApp && (currentApp.sc || "").toUpperCase() === sc.toUpperCase()) {
-      lbl.textContent = on ? "已收藏" : "收藏";
+      lbl.textContent = on ? t("favYes") : t("favNo");
       lbl.parentElement.style.color = on ? "var(--warn)" : "var(--ink-dim)";
     }
   } catch (e) {
-    showToast("收藏失败: " + e.message, "err");
+    showToast(t("toastFavFail") + e.message, "err");
   }
 }
 
@@ -1136,31 +1338,31 @@ async function loadSsh() {
 }
 async function saveSettings() {
   const body = settingsForm();
-  if (!(await ensureServer())) { setSshHint(HINT_OFFLINE, "err"); return; }
+  if (!(await ensureServer())) { setSshHint(HINT_OFFLINE(), "err"); return; }
   try {
     const r = await api("POST", "/api/settings", body);
-    if (!r.ok) { setSshHint("保存失败: " + (r.error || ""), "err"); return; }
-    setSshHint(`已保存并持久化到 settings.json：${r.ssh_user}@${r.ssh_host}` +
-      `${r.registry_url ? " · 注册表 " + r.registry_url : ""}`, "ok");
-    showToast(`设置已保存：${r.ssh_user}@${r.ssh_host}`, "ok");
+    if (!r.ok) { setSshHint(t("saveFail") + (r.error || ""), "err"); return; }
+    setSshHint(t("savedMsg")(r.ssh_user, r.ssh_host) +
+      `${r.registry_url ? " · " + t("kvReg") + " " + r.registry_url : ""}`, "ok");
+    showToast(t("toastSaved")(`${r.ssh_user}@${r.ssh_host}`), "ok");
     ensureServer(true);
   } catch (e) {
-    setSshHint("保存失败: " + e.message, "err");
+    setSshHint(t("saveFail") + e.message, "err");
   }
 }
 async function testSsh() {
   const body = settingsForm();
-  setSshHint(`${ic("spinner", "spin")}正在测试连接…`, "busy");
-  if (!(await ensureServer())) { setSshHint(HINT_OFFLINE, "err"); return; }
+  setSshHint(`${ic("spinner", "spin")}${t("sshTesting")}`, "busy");
+  if (!(await ensureServer())) { setSshHint(HINT_OFFLINE(), "err"); return; }
   try {
     const r = await api("POST", "/api/ssh/test", body);
     if (r.ok) {
-      setSshHint(`连接成功：${r.target}<br><span style="font-family:monospace">${(r.output || "").replace(/</g, "&lt;")}</span>`, "ok");
+      setSshHint(`${t("sshOk")(r.target)}<br><span style="font-family:monospace">${(r.output || "").replace(/</g, "&lt;")}</span>`, "ok");
     } else {
-      setSshHint(`连接失败：${r.error || r.output || "未知错误"}`, "err");
+      setSshHint(t("sshFail")(r.error || r.output || t("errUnknown")), "err");
     }
   } catch (e) {
-    setSshHint("测试失败: " + e.message, "err");
+    setSshHint(t("testFail") + e.message, "err");
   }
 }
 
@@ -1189,17 +1391,17 @@ async function deploy(kind) {
   if (!currentApp) return;
   const a = currentApp;
   if (!(await ensureServer())) {
-    setDeployStatus(HINT_OFFLINE, "err", "x");
+    setDeployStatus(HINT_OFFLINE(), "err", "x");
     openPanel();
     return;
   }
   const filename = (a.dl.split("/").pop() || (a.pkg + "_" + a.v + "_arm64.deb"));
   const body = { url: a.dl, md5: a.md5, filename, serial: state.serial };
-  const labels = { download: "下载 DEB", adb: "ADB 推送安装", ssh: "SSH 安装" };
+  const labels = { download: t("btnDl"), adb: t("btnAdb"), ssh: t("btnSsh") };
   const paths = { download: "/api/deb/download", adb: "/api/install/adb", ssh: "/api/install/ssh" };
   const btns = ["btnDl", "btnAdb", "btnSsh"].map(id => document.getElementById(id));
   btns.forEach(b => { if (b) b.disabled = true; });
-  setDeployStatus(`正在${labels[kind]}：${a.t} v${a.v} …（日志见右下角悬浮按钮）`, "busy", "spinner");
+  setDeployStatus(t("deployBusy")(labels[kind], a.t, a.v), "busy", "spinner");
   const sp = document.querySelector("#deployStatus .ic");
   if (sp) sp.classList.add("spin");
   clog(`>>> ${labels[kind]}: ${a.t} v${a.v} (${filename})`, "hl");
@@ -1207,22 +1409,24 @@ async function deploy(kind) {
     const st = await runJob(paths[kind], body);
     if (st.status === "done") {
       const target = st.result && st.result.target ? ` → ${st.result.target}` : "";
-      const msg = `${labels[kind]}成功：${filename}${target}${st.result && st.result.size ? "（" + fmtSize(st.result.size) + "）" : ""}`;
+      const sizePart = st.result && st.result.size ? "（" + fmtSize(st.result.size) + "）" : "";
+      const msg = t("deployOk")(labels[kind], filename, target + sizePart);
       setDeployStatus(msg, "ok", "check");
       clog(`<<< ${msg}`, "hl");
       showToast(msg, "ok");
     } else {
       const err = st.error || (st.lines || []).filter(l => l.includes("[错误]")).pop() ||
-                  "未知错误，请查看部署日志";
-      const msg = `${labels[kind]}失败：${err}`;
+                  (st.lines || []).filter(l => l.includes("[error]")).pop() || "?";
+      const msg = t("deployErr")(labels[kind], err);
       setDeployStatus(msg, "err", "x");
       clog(`<<< ${msg}`, "err");
       showToast(msg, "err");
     }
   } catch (e) {
-    setDeployStatus(`${labels[kind]}失败: ${e.message}`, "err", "x");
-    clog(`<<< ${labels[kind]}失败: ${e.message}`, "err");
-    showToast(`${labels[kind]}失败: ${e.message}`, "err");
+    const msg = t("deployErr")(labels[kind], e.message);
+    setDeployStatus(msg, "err", "x");
+    clog(`<<< ${msg}`, "err");
+    showToast(msg, "err");
   } finally {
     btns.forEach(b => { if (b) b.disabled = false; });
   }
@@ -1272,6 +1476,8 @@ document.getElementById("scope").addEventListener("change", e => {
   render();
 });
 
+applyLang();
+document.getElementById("lang").value = lang;
 buildStats();
 buildChips();
 render();

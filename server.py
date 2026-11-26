@@ -535,7 +535,7 @@ def job_install_ssh(job, args):
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "cz-apps/1.0.2"
+    server_version = "cz-apps/1.0.3"
 
     def log_message(self, fmt, *args):     # 静默访问日志
         pass
