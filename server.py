@@ -76,6 +76,7 @@ def load_settings():
         "github_token": (os.environ.get("GITHUB_TOKEN")
                          or os.environ.get("GH_TOKEN") or ""),
         "registry_url": os.environ.get("CZ_REGISTRY_URL", DEFAULT_REGISTRY_URL),
+        "favorites": [],          # 收藏夹：仅存分享码（share_code）
     }
     try:
         with open(SETTINGS_FILE, encoding="utf-8") as f:
@@ -83,6 +84,9 @@ def load_settings():
         for k in _SETTINGS_KEYS:
             if isinstance(data.get(k), str):
                 s[k] = data[k]
+        if isinstance(data.get("favorites"), list):
+            s["favorites"] = [str(x).upper() for x in data["favorites"]
+                              if isinstance(x, str)]
     except Exception:      # noqa: BLE001  文件不存在/损坏时用默认值
         pass
     return s
@@ -94,6 +98,9 @@ def save_settings(update):
         for k in _SETTINGS_KEYS:
             if isinstance(update.get(k), str):
                 cur[k] = update[k]
+        if isinstance(update.get("favorites"), list):
+            cur["favorites"] = [str(x).upper() for x in update["favorites"]
+                                if isinstance(x, str)]
         tmp = SETTINGS_FILE + ".part"
         with open(tmp, "w", encoding="utf-8") as f:
             json.dump(cur, f, ensure_ascii=False, indent=1)
@@ -292,6 +299,19 @@ def job_registry_refresh(job, _args):
     stats = build_artifacts(new)
     jlog(job, "网页已重建: %d 个应用" % stats["apps"])
     job["result"] = dict(diff, **stats)
+
+
+def startup_registry_autorefresh():
+    """服务端启动时后台自动刷新应用缓存（注册表快照 + 网页数据）。
+    失败时保留本地缓存，不影响启动。"""
+    try:
+        new = fetch_registry(use_cache=False)
+        with open(REGISTRY_FILE, "w", encoding="utf-8") as f:
+            json.dump(new, f, ensure_ascii=False, indent=1)
+        stats = build_artifacts(new)
+        print("[自动刷新] 应用缓存已更新：%d 个应用" % stats["apps"], flush=True)
+    except Exception as exc:      # noqa: BLE001
+        print("[自动刷新] 失败（保留本地缓存）: %s" % exc, flush=True)
 
 # ---------------------------------------------------------------- DEB 下载
 
@@ -515,7 +535,7 @@ def job_install_ssh(job, args):
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "cz-apps/1.0.1"
+    server_version = "cz-apps/1.0.2"
 
     def log_message(self, fmt, *args):     # 静默访问日志
         pass
@@ -586,7 +606,11 @@ class Handler(BaseHTTPRequestHandler):
             return
         if path == "/api/settings":
             s = load_settings()
-            self._json(dict({"ok": True}, **{k: s[k] for k in _SETTINGS_KEYS}))
+            self._json(dict({"ok": True}, **{k: s[k] for k in _SETTINGS_KEYS},
+                            favorites=s.get("favorites", [])))
+            return
+        if path == "/api/favorites":
+            self._json({"ok": True, "codes": load_settings().get("favorites", [])})
             return
         if path.startswith("/api/job/"):
             job_id = path[len("/api/job/"):]
@@ -678,7 +702,29 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/ssh/test":
             self.api_ssh_test(body)
             return
+        if path == "/api/favorites":
+            self.api_favorites(body)
+            return
         self._json({"ok": False, "error": "unknown api"}, 404)
+
+    def api_favorites(self, body):
+        """收藏夹：仅保存分享码（share_code），持久化在 settings.json。"""
+        code = (body.get("share_code") or "").strip().upper()
+        action = body.get("action") or "toggle"
+        if not code or not code.isalnum() or len(code) > 8:
+            self._json({"ok": False, "error": "无效的分享码"}, 200)
+            return
+        cur = list(load_settings().get("favorites", []))
+        if action == "add":
+            if code not in cur:
+                cur.append(code)
+        elif action == "remove":
+            cur = [c for c in cur if c != code]
+        else:                       # toggle
+            cur = [c for c in cur if c != code] if code in cur else cur + [code]
+        saved = save_settings({"favorites": cur})
+        self._json({"ok": True, "codes": saved["favorites"],
+                    "favorited": code in saved["favorites"]})
 
     def api_ssh_test(self, body):
         """快速 SSH 连通性测试（同步，超时 15s）。body 可临时指定 host/user/pass。"""
@@ -843,6 +889,8 @@ def main():
           % (cfg["ssh_user"] or "?", cfg["ssh_host"] or "?"))
     if args.open:
         open_browser(url)
+    threading.Thread(target=startup_registry_autorefresh,
+                     daemon=True).start()      # 启动时后台自动刷新应用缓存
     try:
         server.serve_forever()
     except KeyboardInterrupt:

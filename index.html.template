@@ -144,6 +144,19 @@
     display: inline-block; width: 9px; height: 9px; border-radius: 50%;
     margin-right: 7px; vertical-align: -1px;
   }
+  .chip.fav-chip.on { color: var(--warn); border-color: var(--warn); }
+  .chip.fav-chip.on .ic { fill: currentColor; }
+
+  /* ---------- 收藏星标 ---------- */
+  .fav-star {
+    position: absolute; top: 9px; right: 9px; z-index: 2;
+    width: 30px; height: 30px; border-radius: 8px;
+    border: 1px solid var(--line); background: var(--bg2); color: var(--ink-faint);
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+  }
+  .fav-star:hover { border-color: var(--warn); color: var(--warn); }
+  .fav-star.on { color: var(--warn); border-color: var(--warn); }
+  .fav-star.on .ic { fill: currentColor; }
 
   .result-bar {
     display: flex; justify-content: space-between; align-items: center;
@@ -404,6 +417,7 @@
   <symbol id="i-tool" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></symbol>
   <symbol id="i-spinner" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke-dasharray="42 14"/></symbol>
   <symbol id="i-usb" viewBox="0 0 24 24"><circle cx="12" cy="19" r="2"/><path d="M12 17V5"/><path d="M8 8l4-5 4 5"/><path d="M7 12l-2 3h4z"/><rect x="13" y="10" width="4" height="3"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></symbol>
 </svg>
 
 <header>
@@ -451,7 +465,6 @@
     </select>
   </div>
   <div class="chip-row" id="chips"></div>
-  <div class="chip-row" id="permChips" style="margin-top:0"></div>
 </div>
 
 <div class="result-bar">
@@ -584,10 +597,11 @@ const PERM_ICON = {
   background_service: "gear", imu: "compass", external_display: "monitor",
 };
 
-let state = { query: "", cat: "ALL", perm: "ALL", scope: "all", sort: "default", serial: "" };
+let state = { query: "", cats: new Set(), fav: false, scope: "all", sort: "default", serial: "" };
 let currentApp = null;
 let serverOk = null;
 let DL = { counts: {}, total: 0, fetched_at: "" };   // 下载量（GitHub Release 资产计数）
+let favCodes = new Set();                            // 收藏：仅存分享码
 
 // ---------- 统计 ----------
 function fmtSize(b) {
@@ -623,42 +637,33 @@ function buildStats() {
   document.getElementById("genAt").textContent = GEN_AT;
 }
 
-// ---------- 分类筛选 ----------
+// ---------- 分类筛选（多选，AND 逻辑） ----------
 function buildChips() {
   const counts = {};
   for (const a of APPS) for (const c of a.c) counts[c] = (counts[c] || 0) + 1;
   const cats = Object.keys(counts).sort((x, y) => counts[y] - counts[x]);
-  let html = `<div class="chip ${state.cat === "ALL" ? "active" : ""}" data-cat="ALL">
-      <span class="dot" style="background:#4da3ff"></span>全部<span class="cnt">${APPS.length}</span></div>`;
+  let html = `<div class="chip ${state.cats.size === 0 ? "active" : ""}" data-cat="__ALL__">
+      <span class="dot" style="background:#4da3ff"></span>类别: 全部<span class="cnt">${APPS.length}</span></div>`;
+  html += `<div class="chip fav-chip ${state.fav ? "active on" : ""}" data-fav="1">
+      <svg class="ic" style="width:.95em;height:.95em;margin-right:5px;vertical-align:-.15em"><use href="#i-star"></use></svg>收藏<span class="cnt">${favCodes.size}</span></div>`;
   html += cats.map(c => {
     const color = CAT_COLORS[c] || "#94a3b8";
-    return `<div class="chip ${state.cat === c ? "active" : ""}" data-cat="${c}">
+    return `<div class="chip ${state.cats.has(c) ? "active" : ""}" data-cat="${c}">
       <span class="dot" style="background:${color}"></span>${c}<span class="cnt">${counts[c]}</span></div>`;
   }).join("");
   const wrap = document.getElementById("chips");
   wrap.innerHTML = html;
   wrap.querySelectorAll(".chip").forEach(el => el.addEventListener("click", () => {
-    state.cat = el.dataset.cat;
+    if (el.dataset.fav) {
+      state.fav = !state.fav;
+    } else if (el.dataset.cat === "__ALL__") {
+      state.cats.clear();
+    } else if (state.cats.has(el.dataset.cat)) {
+      state.cats.delete(el.dataset.cat);
+    } else {
+      state.cats.add(el.dataset.cat);      // 多选 AND：需包含全部所选类别
+    }
     buildChips(); render();
-  }));
-}
-
-// ---------- 权限筛选 ----------
-function buildPermChips() {
-  const counts = {};
-  for (const a of APPS) for (const p of a.p) counts[p] = (counts[p] || 0) + 1;
-  const noneCnt = APPS.filter(a => !a.p.length).length;
-  const perms = Object.keys(PERM_ZH).sort((x, y) => (counts[y] || 0) - (counts[x] || 0));
-  let html = `<div class="chip ${state.perm === "ALL" ? "active" : ""}" data-perm="ALL">权限：全部</div>`;
-  html += `<div class="chip ${state.perm === "NONE" ? "active" : ""}" data-perm="NONE">无权限需求<span class="cnt">${noneCnt}</span></div>`;
-  html += perms.map(p => `
-    <div class="chip ${state.perm === p ? "active" : ""}" data-perm="${p}">
-      <svg class="ic" style="width:.95em;height:.95em;margin-right:5px;vertical-align:-.15em"><use href="#i-${PERM_ICON[p]}"></use></svg>${PERM_ZH[p]}<span class="cnt">${counts[p] || 0}</span></div>`).join("");
-  const wrap = document.getElementById("permChips");
-  wrap.innerHTML = html;
-  wrap.querySelectorAll(".chip").forEach(el => el.addEventListener("click", () => {
-    state.perm = (state.perm === el.dataset.perm) ? "ALL" : el.dataset.perm;
-    buildPermChips(); render();
   }));
 }
 
@@ -677,15 +682,13 @@ function matchQuery(a, q) {
   }
   return hay.toLowerCase().includes(q);
 }
-function matchPerm(a) {
-  if (state.perm === "ALL") return true;
-  if (state.perm === "NONE") return a.p.length === 0;
-  return a.p.includes(state.perm);
-}
 function filtered() {
-  let list = APPS.filter(a =>
-    (state.cat === "ALL" || a.c.includes(state.cat)) && matchPerm(a) &&
-    matchQuery(a, state.query));
+  const cats = [...state.cats];
+  let list = APPS.filter(a => {
+    for (const c of cats) if (!a.c.includes(c)) return false;   // 多选 AND
+    if (state.fav && !favCodes.has((a.sc || "").toUpperCase())) return false;
+    return matchQuery(a, state.query);
+  });
   const cmp = {
     name: (x, y) => x.t.localeCompare(y.t),
     updated: (x, y) => y.upd.localeCompare(x.upd),
@@ -705,16 +708,19 @@ function placeholderIcon(a, cls) {
 function render() {
   const list = filtered();
   const grid = document.getElementById("grid");
+  const cats = [...state.cats];
   document.getElementById("count").textContent =
-    `共 ${list.length} 个应用${state.cat !== "ALL" ? "（" + state.cat + "）" : ""}` +
-    (state.perm !== "ALL" ? `（权限：${state.perm === "NONE" ? "无权限需求" : PERM_ZH[state.perm] || state.perm}）` : "") +
+    `共 ${list.length} 个应用${cats.length ? "（类别：" + cats.join(" + ") + "）" : ""}` +
+    (state.fav ? "（仅收藏）" : "") +
     (state.query ? `，匹配 “${state.query}”` : "");
   if (!list.length) {
-    grid.innerHTML = `<div class="empty">没有匹配的应用<br>试试换个关键词、筛选条件或类别</div>`;
+    grid.innerHTML = `<div class="empty"><div style="font-size:24px;font-weight:800">找不到</div>
+      <div style="margin-top:8px;font-size:13.5px">没有符合筛选条件的应用，试试减少筛选条件或换个关键词</div></div>`;
     return;
   }
   grid.innerHTML = list.map((a) => `
     <div class="app-card" data-i="${APPS.indexOf(a)}">
+      ${a.sc ? `<button class="fav-star ${favCodes.has(a.sc.toUpperCase()) ? "on" : ""}" title="收藏 / 取消收藏" onclick="event.stopPropagation();toggleFav('${a.sc}')">${ic("star")}</button>` : ""}
       <div class="app-head">
         ${a.icon ? `<img class="app-icon" loading="lazy" src="${a.icon}" onerror="this.outerHTML='<div class=\\'app-icon ph\\' style=\\'background:${CAT_COLORS[a.c[0]]||'#4da3ff'}\\'>${a.t[0].toUpperCase()}</div>'">` : placeholderIcon(a, "")}
         <div style="min-width:0">
@@ -762,6 +768,7 @@ function openDetail(i) {
         <div class="m-links">
           ${a.src ? `<a href="${a.src}" target="_blank" rel="noopener">${ic("code")}源码仓库</a>` : ""}
           <a href="https://github.com/CardputerZero/packages" target="_blank" rel="noopener">${ic("cart")}应用商店仓库</a>
+          ${a.sc ? `<a href="javascript:void(0)" onclick="toggleFav('${a.sc}')" style="color:${favCodes.has(a.sc.toUpperCase()) ? "var(--warn)" : "var(--ink-dim)"}">${ic("star")}<span id="favLabel">${favCodes.has(a.sc.toUpperCase()) ? "已收藏" : "收藏"}</span></a>` : ""}
           ${a.sc ? `<span style="color:var(--ink-faint)">分享码 <b style="color:var(--accent)">${a.sc}</b></span>` : ""}
         </div>
       </div>
@@ -1065,7 +1072,38 @@ async function refreshDownloads(force) {
   }
 }
 
-// ---------- 面板：设置 ----------
+// ---------- 收藏（仅存分享码，持久化 settings.json） ----------
+async function loadFavorites() {
+  try {
+    const r = await api("GET", "/api/favorites");
+    if (r.ok) {
+      favCodes = new Set((r.codes || []).map(c => c.toUpperCase()));
+      buildChips();
+      render();
+    }
+  } catch (e) { /* 收藏加载失败不影响浏览 */ }
+}
+async function toggleFav(sc) {
+  if (!sc) return;
+  try {
+    const r = await api("POST", "/api/favorites", { action: "toggle", share_code: sc });
+    if (!r.ok) { showToast("收藏失败: " + (r.error || ""), "err"); return; }
+    favCodes = new Set((r.codes || []).map(c => c.toUpperCase()));
+    const on = favCodes.has(sc.toUpperCase());
+    buildChips();
+    render();
+    showToast(on ? `已收藏 ${sc}` : `已取消收藏 ${sc}`, "ok");
+    const lbl = document.getElementById("favLabel");
+    if (lbl && currentApp && (currentApp.sc || "").toUpperCase() === sc.toUpperCase()) {
+      lbl.textContent = on ? "已收藏" : "收藏";
+      lbl.parentElement.style.color = on ? "var(--warn)" : "var(--ink-dim)";
+    }
+  } catch (e) {
+    showToast("收藏失败: " + e.message, "err");
+  }
+}
+
+// ---------- 面板：SSH 设置 ----------
 function setSshHint(text, cls) {
   const el = document.getElementById("sshHint");
   if (el) {
@@ -1236,10 +1274,10 @@ document.getElementById("scope").addEventListener("change", e => {
 
 buildStats();
 buildChips();
-buildPermChips();
 render();
 ensureServer();
 refreshDownloads(false);
+loadFavorites();
 </script>
 </body>
 </html>
