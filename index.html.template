@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cardputer Zero 软件商店 · 应用目录</title>
+<style>
+  :root {
+    --bg: #0f1420; --bg2: #161d2e; --card: #1c2439; --card-hover: #222c46;
+    --ink: #e8edf7; --ink-dim: #9aa7bf; --ink-faint: #6b7893;
+    --accent: #4da3ff; --accent2: #7c6cff;
+    --line: #2a3450; --chip: #232e49;
+    --ok: #4ade80; --warn: #fbbf24; --err: #f87171;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  /* ---------- SVG 图标 ---------- */
+  .ic {
+    width: 1.05em; height: 1.05em; flex: none;
+    stroke: currentColor; fill: none; stroke-width: 2;
+    stroke-linecap: round; stroke-linejoin: round;
+    vertical-align: -0.18em;
+  }
+  .ic.lg { width: 1.3em; height: 1.3em; }
+  .ic.spin { animation: spin 1s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ---------- header ---------- */
+  header {
+    padding: 42px 28px 26px;
+    max-width: 1280px; margin: 0 auto;
+  }
+  .brand { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .logo {
+    width: 52px; height: 52px; border-radius: 14px; flex: none;
+    background: var(--accent);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px; font-weight: 800; color: #fff;
+  }
+  h1 { font-size: 27px; font-weight: 800; letter-spacing: .5px; }
+  .subtitle { color: var(--ink-dim); font-size: 14.5px; margin-top: 3px; }
+  .badge-live {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: #12351f; color: #4ade80;
+    border: 1px solid #1f5c35; border-radius: 999px; padding: 1px 10px;
+    font-size: 12px; margin-left: 8px; vertical-align: 1px;
+  }
+  .badge-live .pulse {
+    width: 7px; height: 7px; border-radius: 50%; background: #4ade80;
+  }
+
+  .head-actions { display: flex; flex-direction: column; gap: 8px; align-items: flex-end; }
+  .srv-pill {
+    display: inline-flex; align-items: center; gap: 7px;
+    font-size: 12px; color: var(--ink-dim);
+    background: var(--bg2); border: 1px solid var(--line);
+    border-radius: 999px; padding: 3px 12px;
+  }
+  .srv-pill .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ink-faint); }
+  .srv-pill.on .dot { background: var(--ok); }
+  .srv-pill.off .dot { background: var(--err); }
+
+  .stats {
+    display: flex; gap: 12px; flex-wrap: wrap; margin-top: 22px;
+  }
+  .stat {
+    background: var(--bg2); border: 1px solid var(--line);
+    border-radius: 12px; padding: 12px 18px; min-width: 128px;
+  }
+  .stat .num { font-size: 23px; font-weight: 800; color: var(--ink); line-height: 1.15; }
+  .stat .lbl { font-size: 12px; color: var(--ink-faint); letter-spacing: 1px; }
+
+  /* ---------- buttons / badges ---------- */
+  .btn {
+    border: 1px solid var(--line); background: var(--chip); color: var(--ink);
+    border-radius: 10px; padding: 10px 18px; font-size: 14px; cursor: pointer;
+    font-family: inherit; white-space: nowrap;
+    display: inline-flex; align-items: center; gap: 8px;
+  }
+  .btn:hover { border-color: var(--accent); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .btn.primary {
+    background: var(--accent); border-color: transparent;
+    color: #fff; font-weight: 700;
+  }
+  .btn.small { padding: 6px 13px; font-size: 12.5px; }
+  .badge {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 22px; height: 22px; padding: 0 7px;
+    border-radius: 7px; font-size: 12px; font-weight: 700; flex: none;
+  }
+  .badge.b-new { background: #12351f; color: var(--ok); border: 1px solid #1f5c35; }
+  .badge.b-upd { background: #3a2e10; color: var(--warn); border: 1px solid #5c4a1a; }
+  .badge.b-rem { background: #3a1518; color: var(--err); border: 1px solid #5c252a; }
+  .ok-text { color: var(--ok); }
+  .warn-text { color: var(--warn); }
+  .err-text { color: var(--err); }
+
+  /* ---------- controls ---------- */
+  .controls {
+    max-width: 1280px; margin: 0 auto; padding: 0 28px 10px;
+    position: sticky; top: 0; z-index: 30;
+    background: var(--bg);
+    padding-top: 14px;
+  }
+  .search-row { display: flex; gap: 12px; flex-wrap: wrap; align-items: stretch; }
+  .search-box { flex: 1 1 320px; position: relative; }
+  .search-box input {
+    width: 100%; padding: 13px 18px 13px 44px;
+    border-radius: 12px; border: 1px solid var(--line);
+    background: var(--bg2); color: var(--ink); font-size: 15px; outline: none;
+  }
+  .search-box input:focus { border-color: var(--accent); }
+  .search-box .ico {
+    position: absolute; left: 15px; top: 50%; transform: translateY(-50%);
+    color: var(--ink-faint); font-size: 16px; pointer-events: none;
+    display: flex; align-items: center;
+  }
+  select {
+    padding: 12px 16px; border-radius: 12px; border: 1px solid var(--line);
+    background: var(--bg2); color: var(--ink); font-size: 14px; outline: none; cursor: pointer;
+  }
+  .chip-row { display: flex; gap: 9px; flex-wrap: wrap; margin: 15px 0 6px; }
+  .chip {
+    border: 1px solid var(--line); background: var(--chip);
+    color: var(--ink-dim); border-radius: 999px; padding: 7px 15px;
+    font-size: 13.5px; cursor: pointer; user-select: none;
+    white-space: nowrap;
+  }
+  .chip:hover { border-color: var(--accent); color: var(--ink); }
+  .chip.active { background: var(--accent); border-color: var(--accent); color: #0b1220; font-weight: 700; }
+  .chip .cnt { opacity: .65; font-size: 11.5px; margin-left: 5px; font-weight: 600; }
+  .chip .dot {
+    display: inline-block; width: 9px; height: 9px; border-radius: 50%;
+    margin-right: 7px; vertical-align: -1px;
+  }
+
+  .result-bar {
+    display: flex; justify-content: space-between; align-items: center;
+    max-width: 1280px; margin: 0 auto; padding: 12px 28px 4px;
+    color: var(--ink-faint); font-size: 13.5px; flex-wrap: wrap; gap: 8px;
+  }
+
+  /* ---------- grid ---------- */
+  .grid {
+    max-width: 1280px; margin: 0 auto; padding: 12px 28px 60px;
+    display: grid; gap: 16px;
+    grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+  }
+  .app-card {
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: var(--radius); padding: 17px 18px;
+    cursor: pointer;
+    display: flex; flex-direction: column; gap: 11px;
+    position: relative; overflow: hidden;
+    /* 降低渲染成本：视口外的卡片跳过布局/绘制 */
+    content-visibility: auto;
+    contain-intrinsic-size: auto 235px;
+  }
+  .app-card:hover {
+    border-color: var(--accent);
+    background: var(--card-hover);
+  }
+  .app-head { display: flex; gap: 13px; align-items: flex-start; }
+  .app-icon {
+    width: 58px; height: 58px; border-radius: 12px; flex: none;
+    object-fit: cover; background: var(--bg2); border: 1px solid var(--line);
+  }
+  .app-icon.ph {
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px; font-weight: 800; color: #fff;
+  }
+  .app-title { font-size: 16.5px; font-weight: 700; line-height: 1.3; }
+  .app-zh { font-size: 12.5px; color: var(--ink-faint); font-weight: 400; margin-top: 1px; }
+  .app-author { font-size: 12px; color: var(--ink-dim); margin-top: 4px; }
+  .app-summary {
+    font-size: 13px; color: var(--ink-dim); line-height: 1.55;
+    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+    min-height: 60px;
+  }
+  .tags { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tag {
+    font-size: 11px; padding: 3px 9px; border-radius: 999px;
+    border: 1px solid transparent; font-weight: 600;
+    display: inline-flex; align-items: center; gap: 4px;
+  }
+  .tag.perm { background: #2a2340; color: #b8a8f5; border-color: #413466; }
+  .app-meta {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 11.5px; color: var(--ink-faint);
+    border-top: 1px solid var(--line); padding-top: 10px; margin-top: auto;
+    gap: 8px; flex-wrap: wrap;
+  }
+  .app-meta .ver { color: var(--accent); font-weight: 700; }
+
+  .empty {
+    grid-column: 1 / -1; text-align: center; color: var(--ink-faint);
+    padding: 70px 20px; font-size: 15px;
+  }
+
+  /* ---------- modal / panel ---------- */
+  .overlay {
+    position: fixed; inset: 0; background: rgba(5,8,16,.82);
+    z-index: 100;
+    display: none; align-items: flex-start; justify-content: center;
+    overflow-y: auto; padding: 40px 18px 60px;
+  }
+  .overlay.open { display: flex; }
+  .modal {
+    background: var(--bg2); border: 1px solid var(--line);
+    border-radius: 18px; max-width: 880px; width: 100%;
+    padding: 30px 32px; position: relative;
+  }
+  .close-x {
+    position: absolute; top: 16px; right: 18px;
+    width: 36px; height: 36px; border-radius: 50%;
+    border: 1px solid var(--line); background: var(--card);
+    color: var(--ink-dim); font-size: 17px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; z-index: 5;
+  }
+  .close-x:hover { color: var(--ink); border-color: var(--accent); }
+  .m-head { display: flex; gap: 18px; align-items: flex-start; }
+  .m-icon {
+    width: 84px; height: 84px; border-radius: 18px; object-fit: cover;
+    background: var(--card); border: 1px solid var(--line); flex: none;
+  }
+  .m-icon.ph {
+    display: flex; align-items: center; justify-content: center;
+    font-size: 36px; font-weight: 800; color: #fff;
+  }
+  .m-title { font-size: 24px; font-weight: 800; line-height: 1.25; padding-right: 40px;
+    display: flex; align-items: center; gap: 10px; }
+  .m-zh { color: var(--ink-dim); font-size: 14px; font-weight: 400; }
+  .m-sub { color: var(--ink-dim); font-size: 13.5px; margin-top: 5px; }
+  .m-links { margin-top: 9px; display: flex; gap: 14px; flex-wrap: wrap; font-size: 13px; }
+  .m-links a, .m-links span { display: inline-flex; align-items: center; gap: 5px; }
+  .m-section { margin-top: 22px; }
+  .m-section h3 {
+    font-size: 12.5px; letter-spacing: 2px; color: var(--ink-faint);
+    text-transform: uppercase; margin-bottom: 9px; font-weight: 700;
+    display: flex; align-items: center; gap: 7px;
+  }
+  .m-desc { font-size: 14px; color: var(--ink); line-height: 1.85; white-space: pre-wrap; }
+  .kv-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 10px;
+  }
+  .kv {
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: 10px; padding: 10px 14px;
+  }
+  .kv .k { font-size: 11px; color: var(--ink-faint); letter-spacing: 1px; }
+  .kv .v { font-size: 13.5px; color: var(--ink); word-break: break-all;
+    display: flex; align-items: center; gap: 6px; }
+  .perm-list { display: flex; gap: 8px; flex-wrap: wrap; }
+  .perm-pill {
+    background: #2a2340; color: #c3b5f7; border: 1px solid #413466;
+    padding: 5px 13px; border-radius: 999px; font-size: 12.5px;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .perm-pill.none { background: var(--card); color: var(--ink-faint); border-color: var(--line); }
+  .shots { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 8px; }
+  .shots img {
+    height: 240px; border-radius: 12px; border: 1px solid var(--line);
+    cursor: zoom-in; flex: none; background: var(--card);
+  }
+  .dep { font-size: 12.5px; color: var(--ink-faint); word-break: break-all; line-height: 1.7; }
+
+  /* ---------- deploy panel ---------- */
+  .row-btns { display: flex; gap: 10px; flex-wrap: wrap; }
+  .deploy-status {
+    margin-top: 11px; font-size: 12.5px; color: var(--ink-dim);
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: 10px; padding: 9px 13px; min-height: 38px;
+    display: flex; align-items: center; gap: 7px; flex-wrap: wrap;
+  }
+  .deploy-status.busy { color: var(--warn); }
+  .deploy-status.ok { color: var(--ok); }
+  .deploy-status.err { color: var(--err); }
+
+  /* ---------- settings / toast ---------- */
+  .set-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .set-row input {
+    padding: 10px 14px; border-radius: 10px; border: 1px solid var(--line);
+    background: var(--bg2); color: var(--ink); font-size: 13.5px; outline: none;
+  }
+  .set-row input:focus { border-color: var(--accent); }
+  .set-row input.w-host { flex: 2 1 200px; }
+  .set-row input.w-user { flex: 1 1 110px; }
+  .set-row input.w-pass { flex: 1 1 130px; }
+  .toast {
+    position: fixed; right: 18px; bottom: 18px; z-index: 300;
+    max-width: 440px; padding: 12px 16px; border-radius: 10px;
+    border: 1px solid var(--line); background: var(--card);
+    font-size: 13.5px; display: none;
+  }
+  .toast.show { display: block; }
+  .toast.ok { border-color: #1f5c35; color: var(--ok); }
+  .toast.err { border-color: #5c252a; color: var(--err); }
+  .device-row {
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: 10px; padding: 10px 14px; margin-bottom: 8px; font-size: 13px;
+  }
+  .device-row .serial { font-weight: 700; color: var(--ink); }
+  .state-dot {
+    display: inline-block; width: 9px; height: 9px; border-radius: 50%;
+    background: var(--ok); margin-right: 2px;
+  }
+  .state-dot.off { background: var(--err); }
+  .console {
+    background: #0a0e18; border: 1px solid var(--line); border-radius: 10px;
+    padding: 12px 14px; font-family: "JetBrains Mono", Consolas, monospace;
+    font-size: 11.8px; line-height: 1.65; color: #9fe6a4;
+    height: 240px; overflow-y: auto; white-space: pre-wrap; word-break: break-all;
+  }
+  .console .ts { color: var(--ink-faint); }
+  .console .hl { color: var(--warn); }
+  .console .err { color: var(--err); }
+  .upd-line { font-size: 13px; margin: 3px 0; display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+  .upd-line.new { color: var(--ok); }
+  .upd-line.upd { color: var(--warn); }
+  .upd-line.rem { color: var(--err); }
+
+  .footer {
+    text-align: center; color: var(--ink-faint); font-size: 12.5px;
+    padding: 26px 20px 40px; border-top: 1px solid var(--line);
+    max-width: 1280px; margin: 0 auto;
+  }
+
+  .lightbox {
+    position: fixed; inset: 0; background: rgba(0,0,0,.88); z-index: 200;
+    display: none; align-items: center; justify-content: center; cursor: zoom-out;
+  }
+  .lightbox.open { display: flex; }
+  .lightbox img { max-width: 94vw; max-height: 92vh; border-radius: 10px; }
+
+  @media (max-width: 640px) {
+    h1 { font-size: 21px; }
+    .grid { grid-template-columns: 1fr; padding: 12px 16px 40px; }
+    header, .controls, .result-bar { padding-left: 16px; padding-right: 16px; }
+    .modal { padding: 22px 18px; }
+    .m-head { flex-direction: column; }
+    .stat { min-width: 104px; padding: 10px 13px; }
+    .stat .num { font-size: 19px; }
+  }
+</style>
+</head>
+<body>
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></symbol>
+  <symbol id="i-terminal" viewBox="0 0 24 24"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></symbol>
+  <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol>
+  <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></symbol>
+  <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></symbol>
+  <symbol id="i-cart" viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+  <symbol id="i-tool" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></symbol>
+  <symbol id="i-spinner" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke-dasharray="42 14"/></symbol>
+  <symbol id="i-usb" viewBox="0 0 24 24"><circle cx="12" cy="19" r="2"/><path d="M12 17V5"/><path d="M8 8l4-5 4 5"/><path d="M7 12l-2 3h4z"/><rect x="13" y="10" width="4" height="3"/></symbol>
+</svg>
+
+<header>
+  <div class="brand">
+    <div class="logo">C0</div>
+    <div style="flex:1;min-width:260px">
+      <h1>Cardputer Zero 软件商店 · 应用目录</h1>
+      <div class="subtitle">
+        社区仓库 <a href="https://github.com/CardputerZero/packages" target="_blank" rel="noopener">CardputerZero/packages</a>
+        官方注册表 · 全部应用均通过审核
+        <span class="badge-live"><span class="pulse"></span>live registry</span>
+        <div style="margin-top:2px">数据生成时间 <span id="genAt">—</span></div>
+      </div>
+    </div>
+    <div class="head-actions">
+      <button class="btn primary" onclick="openPanel()"><svg class="ic"><use href="#i-tool"></use></svg>设备与部署</button>
+      <span class="srv-pill" id="srvPill"><span class="dot"></span><span id="srvText">服务器检测中…</span></span>
+    </div>
+  </div>
+  <div class="stats" id="stats"></div>
+</header>
+
+<div class="controls">
+  <div class="search-row">
+    <select id="scope" title="查找范围">
+      <option value="all">查找：全部字段</option>
+      <option value="name">查找：仅应用名</option>
+      <option value="desc">查找：仅描述</option>
+      <option value="author">查找：仅作者</option>
+      <option value="pkg">查找：仅包名</option>
+    </select>
+    <div class="search-box">
+      <span class="ico"><svg class="ic"><use href="#i-search"></use></svg></span>
+      <input id="search" type="search" placeholder="搜索应用名 / 描述 / 作者 / 包名…（支持中英文）">
+    </div>
+    <select id="sort">
+      <option value="default">排序：默认（类别）</option>
+      <option value="name">排序：名称 A→Z</option>
+      <option value="updated">排序：最近更新</option>
+      <option value="published">排序：最新上架</option>
+      <option value="downloads">排序：下载量多→少</option>
+      <option value="size">排序：体积大→小</option>
+      <option value="sizeAsc">排序：体积小→大</option>
+      <option value="author">排序：作者</option>
+    </select>
+  </div>
+  <div class="chip-row" id="chips"></div>
+  <div class="chip-row" id="permChips" style="margin-top:0"></div>
+</div>
+
+<div class="result-bar">
+  <div id="count"></div>
+  <div>点击卡片查看详情与部署 · 权限图标仅在详情页展示</div>
+</div>
+
+<div class="grid" id="grid"></div>
+
+<div class="footer">
+  Cardputer Zero（SKU C154 / C155）社区应用生态一览 · 数据来源：
+  <a href="https://cardputerzero.github.io/generated/registry.json" target="_blank" rel="noopener">官方 registry.json</a> ·
+  <a href="https://github.com/CardputerZero/packages" target="_blank" rel="noopener">packages 仓库</a> ·
+  <a href="https://cardputer.cc/" target="_blank" rel="noopener">cardputer.cc 应用商店</a>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="modal" id="modal"></div>
+</div>
+
+<div class="overlay" id="panelOverlay">
+  <div class="modal">
+    <button class="close-x" onclick="closePanel()"><svg class="ic"><use href="#i-x"></use></svg></button>
+    <div class="m-title"><svg class="ic lg"><use href="#i-tool"></use></svg>设备与部署</div>
+    <div class="m-sub">由本地轻型服务器驱动（默认 127.0.0.1:11020）：ADB 检测 · 仓库更新 · DEB 下载 · 推送安装</div>
+
+    <div class="m-section">
+      <h3><svg class="ic"><use href="#i-phone"></use></svg>ADB 设备连接</h3>
+      <div class="row-btns">
+        <button class="btn" onclick="checkAdb()"><svg class="ic"><use href="#i-search"></use></svg>检查 ADB 设备</button>
+        <span class="deploy-status" id="adbHint" style="margin-top:0;flex:1;min-width:200px">未检查。点击按钮列出 adb devices 结果。</span>
+      </div>
+      <div id="adbResult" style="margin-top:10px"></div>
+    </div>
+
+    <div class="m-section">
+      <h3><svg class="ic"><use href="#i-globe"></use></svg>SSH 连接设置</h3>
+      <div class="set-row">
+        <input class="w-host" id="sshHost" placeholder="SSH 地址（IP 或主机名）" autocomplete="off">
+        <input class="w-user" id="sshUser" placeholder="用户名" autocomplete="off">
+        <input class="w-pass" id="sshPass" type="password" placeholder="密码" autocomplete="off">
+        <button class="btn primary" onclick="saveSsh()"><svg class="ic"><use href="#i-check"></use></svg>保存</button>
+        <button class="btn" onclick="testSsh()"><svg class="ic"><use href="#i-terminal"></use></svg>测试连接</button>
+      </div>
+      <div class="deploy-status" id="sshHint" style="margin-top:10px">设置保存在服务器端 settings.json（持久化，已忽略于 git）。修改后立即生效。</div>
+    </div>
+
+    <div class="m-section">
+      <h3><svg class="ic"><use href="#i-refresh"></use></svg>仓库更新</h3>
+      <div class="row-btns">
+        <button class="btn" onclick="checkUpdates()"><svg class="ic"><use href="#i-refresh"></use></svg>检查更新</button>
+        <button class="btn primary" onclick="refreshRegistry()"><svg class="ic"><use href="#i-download"></use></svg>同步注册表并刷新网页</button>
+      </div>
+      <div id="updateResult" style="margin-top:10px"></div>
+    </div>
+
+    <div class="m-section">
+      <h3><svg class="ic"><use href="#i-terminal"></use></svg>部署日志</h3>
+      <div class="console" id="console"></div>
+      <div class="row-btns" style="margin-top:9px">
+        <button class="btn small" onclick="clearConsole()">清空日志</button>
+        <button class="btn small" onclick="listDebs()"><svg class="ic"><use href="#i-box"></use></svg>查看 DEB 缓存</button>
+        <button class="btn small" onclick="clearDebs()"><svg class="ic"><use href="#i-x"></use></svg>清理 DEB 缓存</button>
+        <button class="btn small" onclick="refreshDownloads(true)"><svg class="ic"><use href="#i-download"></use></svg>刷新下载量数据</button>
+      </div>
+    </div>
+
+    <div class="m-section">
+      <h3><svg class="ic"><use href="#i-gear"></use></svg>服务器信息</h3>
+      <div class="kv-grid" id="serverInfo"><div class="kv"><div class="k">状态</div><div class="v">加载中…</div></div></div>
+    </div>
+  </div>
+</div>
+
+<div class="lightbox" id="lightbox"><img id="lightboxImg" alt="screenshot"></div>
+
+<script>
+const APPS = __DATA__;
+const GEN_AT = "__GEN_AT__";
+
+// API 地址自动探测：优先同源相对路径，失败自动回退到绝对地址。
+// 兼容三种打开方式：http://127.0.0.1:11020 直开、file:// 双击、
+// 以及 DSH 侧边栏预览（blob: URL + 沙箱不透明源，相对路径不可用）。
+const API_BASES = (() => {
+  const list = [];
+  if (location.protocol === "http:" || location.protocol === "https:") list.push("");
+  list.push("http://127.0.0.1:11020");
+  return list;
+})();
+let apiBaseTried = null;
+
+function ic(name, cls) {
+  return `<svg class="ic ${cls || ""}"><use href="#i-${name}"></use></svg>`;
+}
+
+const CAT_COLORS = {
+  "System Tools":     "#4da3ff",
+  "Radio & Comms":    "#2dd4bf",
+  "Hardware & IoT":   "#f59e0b",
+  "Games":            "#a78bfa",
+  "Media":            "#f472b6",
+  "Creative & Office":"#34d399",
+  "Security":         "#f87171",
+  "Lifestyle":        "#fbbf24",
+  "AI":               "#22d3ee",
+  "Development":      "#818cf8",
+  "Education":        "#a3e635",
+  "Emulators":        "#c084fc",
+  "Other":            "#94a3b8",
+};
+const CAT_ZH = {
+  "System Tools": "系统工具", "Radio & Comms": "无线电与通信", "Hardware & IoT": "硬件与物联网",
+  "Games": "游戏", "Media": "媒体", "Creative & Office": "创作与办公", "Security": "安全",
+  "Lifestyle": "生活", "AI": "人工智能", "Development": "开发", "Education": "教育",
+  "Emulators": "模拟器", "Other": "其他",
+};
+const PERM_ZH = {
+  network: "网络", microphone: "麦克风", camera: "摄像头", additional_hardware: "附加硬件",
+  background_service: "后台服务", imu: "IMU 传感器", external_display: "外接显示",
+};
+const PERM_ICON = {
+  network: "globe", microphone: "mic", camera: "camera", additional_hardware: "cpu",
+  background_service: "gear", imu: "compass", external_display: "monitor",
+};
+
+let state = { query: "", cat: "ALL", perm: "ALL", scope: "all", sort: "default", serial: "" };
+let currentApp = null;
+let serverOk = null;
+let DL = { counts: {}, total: 0, fetched_at: "" };   // 下载量（GitHub Release 资产计数）
+
+// ---------- 统计 ----------
+function fmtSize(b) {
+  if (b >= 1e9) return (b/1e9).toFixed(2) + " GB";
+  if (b >= 1e6) return (b/1e6).toFixed(1) + " MB";
+  return Math.round(b/1000) + " KB";
+}
+function fmtCount(n) {
+  if (n == null) return "—";
+  return Number(n).toLocaleString("en-US");
+}
+function dlCount(a) {
+  const f = (a.dl.split("/").pop() || "");
+  return f ? DL.counts[f] : undefined;
+}
+function buildStats() {
+  const cats = new Set(); let authors = new Set(); let size = 0;
+  for (const a of APPS) {
+    a.c.forEach(c => cats.add(c));
+    authors.add(a.au); size += a.sz;
+  }
+  const stats = [
+    [APPS.length, "应用总数"],
+    [cats.size, "类别"],
+    [authors.size, "开发者"],
+    [fmtSize(size), "安装包合计"],
+    [APPS.filter(a => a.zh).length, "含中文简介"],
+    [new Set(APPS.map(a => a.pkg)).size, "Debian 软件包"],
+    [fmtCount(DL.total), "累计下载"],
+  ];
+  document.getElementById("stats").innerHTML = stats.map(([n, l]) =>
+    `<div class="stat"><div class="num">${n}</div><div class="lbl">${l}</div></div>`).join("");
+  document.getElementById("genAt").textContent = GEN_AT;
+}
+
+// ---------- 分类筛选 ----------
+function buildChips() {
+  const counts = {};
+  for (const a of APPS) for (const c of a.c) counts[c] = (counts[c] || 0) + 1;
+  const cats = Object.keys(counts).sort((x, y) => counts[y] - counts[x]);
+  let html = `<div class="chip ${state.cat === "ALL" ? "active" : ""}" data-cat="ALL">
+      <span class="dot" style="background:#4da3ff"></span>全部<span class="cnt">${APPS.length}</span></div>`;
+  html += cats.map(c => {
+    const color = CAT_COLORS[c] || "#94a3b8";
+    return `<div class="chip ${state.cat === c ? "active" : ""}" data-cat="${c}">
+      <span class="dot" style="background:${color}"></span>${c} <span style="opacity:.6;font-size:11px">${CAT_ZH[c] || ""}</span><span class="cnt">${counts[c]}</span></div>`;
+  }).join("");
+  const wrap = document.getElementById("chips");
+  wrap.innerHTML = html;
+  wrap.querySelectorAll(".chip").forEach(el => el.addEventListener("click", () => {
+    state.cat = el.dataset.cat;
+    buildChips(); render();
+  }));
+}
+
+// ---------- 权限筛选 ----------
+function buildPermChips() {
+  const counts = {};
+  for (const a of APPS) for (const p of a.p) counts[p] = (counts[p] || 0) + 1;
+  const noneCnt = APPS.filter(a => !a.p.length).length;
+  const perms = Object.keys(PERM_ZH).sort((x, y) => (counts[y] || 0) - (counts[x] || 0));
+  let html = `<div class="chip ${state.perm === "ALL" ? "active" : ""}" data-perm="ALL">权限：全部</div>`;
+  html += `<div class="chip ${state.perm === "NONE" ? "active" : ""}" data-perm="NONE">无权限需求<span class="cnt">${noneCnt}</span></div>`;
+  html += perms.map(p => `
+    <div class="chip ${state.perm === p ? "active" : ""}" data-perm="${p}">
+      <svg class="ic" style="width:.95em;height:.95em;margin-right:5px;vertical-align:-.15em"><use href="#i-${PERM_ICON[p]}"></use></svg>${PERM_ZH[p]}<span class="cnt">${counts[p] || 0}</span></div>`).join("");
+  const wrap = document.getElementById("permChips");
+  wrap.innerHTML = html;
+  wrap.querySelectorAll(".chip").forEach(el => el.addEventListener("click", () => {
+    state.perm = (state.perm === el.dataset.perm) ? "ALL" : el.dataset.perm;
+    buildPermChips(); render();
+  }));
+}
+
+// ---------- 搜索与渲染 ----------
+function matchQuery(a, q) {
+  if (!q) return true;
+  q = q.toLowerCase();
+  let hay;
+  switch (state.scope) {
+    case "name":   hay = a.t + " " + a.zh; break;
+    case "desc":   hay = a.s + " " + a.zs + " " + a.d; break;
+    case "author": hay = a.au + " " + a.gh; break;
+    case "pkg":    hay = a.pkg + " " + (a.sc || ""); break;
+    default:       hay = a.t + " " + a.zh + " " + a.s + " " + a.zs + " " + a.d + " " +
+                         a.au + " " + a.gh + " " + a.pkg + " " + a.c.join(" ") + " " + (a.sc || "");
+  }
+  return hay.toLowerCase().includes(q);
+}
+function matchPerm(a) {
+  if (state.perm === "ALL") return true;
+  if (state.perm === "NONE") return a.p.length === 0;
+  return a.p.includes(state.perm);
+}
+function filtered() {
+  let list = APPS.filter(a =>
+    (state.cat === "ALL" || a.c.includes(state.cat)) && matchPerm(a) &&
+    matchQuery(a, state.query));
+  const cmp = {
+    name: (x, y) => x.t.localeCompare(y.t),
+    updated: (x, y) => y.upd.localeCompare(x.upd),
+    published: (x, y) => y.pub.localeCompare(x.pub),
+    downloads: (x, y) => (dlCount(y) || 0) - (dlCount(x) || 0) || x.t.localeCompare(y.t),
+    size: (x, y) => y.sz - x.sz,
+    sizeAsc: (x, y) => x.sz - y.sz,
+    author: (x, y) => x.au.localeCompare(y.au) || x.t.localeCompare(y.t),
+    default: (x, y) => x.c[0].localeCompare(y.c[0]) || x.t.localeCompare(y.t),
+  };
+  return list.sort(cmp[state.sort] || cmp.default);
+}
+function placeholderIcon(a, cls) {
+  const color = CAT_COLORS[a.c[0]] || "#4da3ff";
+  return `<div class="app-icon ph ${cls}" style="background:${color}">${a.t[0].toUpperCase()}</div>`;
+}
+function render() {
+  const list = filtered();
+  const grid = document.getElementById("grid");
+  document.getElementById("count").textContent =
+    `共 ${list.length} 个应用${state.cat !== "ALL" ? "（" + state.cat + " / " + (CAT_ZH[state.cat]||"") + "）" : ""}` +
+    (state.perm !== "ALL" ? `（权限：${state.perm === "NONE" ? "无权限需求" : PERM_ZH[state.perm] || state.perm}）` : "") +
+    (state.query ? `，匹配 “${state.query}”` : "");
+  if (!list.length) {
+    grid.innerHTML = `<div class="empty">没有匹配的应用<br>试试换个关键词、筛选条件或类别</div>`;
+    return;
+  }
+  grid.innerHTML = list.map((a) => `
+    <div class="app-card" data-i="${APPS.indexOf(a)}">
+      <div class="app-head">
+        ${a.icon ? `<img class="app-icon" loading="lazy" src="${a.icon}" onerror="this.outerHTML='<div class=\\'app-icon ph\\' style=\\'background:${CAT_COLORS[a.c[0]]||'#4da3ff'}\\'>${a.t[0].toUpperCase()}</div>'">` : placeholderIcon(a, "")}
+        <div style="min-width:0">
+          <div class="app-title">${a.t}</div>
+          ${a.zh && a.zh !== a.t ? `<div class="app-zh">${a.zh}</div>` : ""}
+          <div class="app-author">by ${a.au} · v${a.v}</div>
+        </div>
+      </div>
+      <div class="app-summary">${a.s}</div>
+      <div class="tags">
+        ${a.c.map(c => `<span class="tag" style="background:${CAT_COLORS[c]}22;color:${CAT_COLORS[c]};border-color:${CAT_COLORS[c]}55">${c}</span>`).join("")}
+        ${a.p.slice(0,3).map(p => `<span class="tag perm" title="${PERM_ZH[p] || p}">${ic(PERM_ICON[p] || "lock")} ${PERM_ZH[p] || p}</span>`).join("")}
+        ${a.p.length > 3 ? `<span class="tag perm">+${a.p.length - 3}</span>` : ""}
+      </div>
+      <div class="app-meta">
+        <span class="ver">v${a.v}</span>
+        <span title="下载量（GitHub Release 统计）">${ic("download")} ${fmtCount(dlCount(a))}</span>
+        <span>${fmtSize(a.sz)}</span>
+        <span>更新 ${a.upd}</span>
+      </div>
+    </div>`).join("");
+  grid.querySelectorAll(".app-card").forEach(el =>
+    el.addEventListener("click", () => openDetail(+el.dataset.i)));
+}
+
+// ---------- 详情弹窗 ----------
+function openDetail(i) {
+  const a = APPS[i];
+  currentApp = a;
+  const allPerms = Object.keys(PERM_ZH);
+  const permHtml = allPerms.map(p =>
+    a.p.includes(p)
+      ? `<span class="perm-pill">${ic(PERM_ICON[p])} ${PERM_ZH[p]}</span>`
+      : `<span class="perm-pill none">${ic(PERM_ICON[p])} ${PERM_ZH[p]} ${ic("x")}</span>`).join("");
+  const m = document.getElementById("modal");
+  m.innerHTML = `
+    <button class="close-x" onclick="closeDetail()">${ic("x")}</button>
+    <div class="m-head">
+      ${a.icon ? `<img class="m-icon" src="${a.icon}" onerror="this.style.display='none'">` : ""}
+      <div style="flex:1;min-width:0">
+        <div class="m-title">${a.t}</div>
+        ${a.zh && a.zh !== a.t ? `<div class="m-zh">${a.zh}</div>` : ""}
+        <div class="m-sub">${a.s}</div>
+        <div class="m-sub" style="margin-top:7px">by <b>${a.au}</b>${a.gh ? ` · <a href="https://github.com/${a.gh}" target="_blank" rel="noopener">@${a.gh}</a>` : ""}</div>
+        <div class="m-links">
+          ${a.src ? `<a href="${a.src}" target="_blank" rel="noopener">${ic("code")}源码仓库</a>` : ""}
+          <a href="https://github.com/CardputerZero/packages" target="_blank" rel="noopener">${ic("cart")}应用商店仓库</a>
+          ${a.sc ? `<span style="color:var(--ink-faint)">分享码 <b style="color:var(--accent)">${a.sc}</b></span>` : ""}
+        </div>
+      </div>
+    </div>
+
+    <div class="m-section">
+      <h3>${ic("download")}部署 · Deploy</h3>
+      <div class="row-btns">
+        <button class="btn" id="btnDl" onclick="deploy('download')">${ic("box")}下载 DEB</button>
+        <button class="btn" id="btnAdb" onclick="deploy('adb')">${ic("usb")}ADB 推送安装</button>
+        <button class="btn primary" id="btnSsh" onclick="deploy('ssh')">${ic("terminal")}SSH 安装</button>
+      </div>
+      <div class="deploy-status" id="deployStatus">就绪。安装前会自动下载 DEB 并做 md5 校验；ADB 安装目标可在「设备与部署」面板选择。</div>
+    </div>
+
+    <div class="m-section">
+      <h3>简介 · Description</h3>
+      <div class="m-desc">${a.d}</div>
+    </div>
+
+    <div class="m-section">
+      <h3>${ic("box")}包信息 · Package</h3>
+      <div class="kv-grid">
+        <div class="kv"><div class="k">DEBIAN 包名</div><div class="v">${a.pkg}</div></div>
+        <div class="kv"><div class="k">版本 VERSION</div><div class="v" style="color:var(--accent)">v${a.v}</div></div>
+        <div class="kv"><div class="k">体积 SIZE</div><div class="v">${fmtSize(a.sz)} (${a.sz.toLocaleString()} bytes)</div></div>
+        <div class="kv"><div class="k">下载量 DOWNLOADS</div><div class="v">${ic("download")} ${fmtCount(dlCount(a))} <span style="font-size:11px;color:var(--ink-faint)">GitHub Release 统计</span></div></div>
+        <div class="kv"><div class="k">许可证 LICENSE</div><div class="v">${a.lic || "—"}</div></div>
+        <div class="kv"><div class="k">上架日期 PUBLISHED</div><div class="v">${a.pub}</div></div>
+        <div class="kv"><div class="k">最近更新 UPDATED</div><div class="v">${a.upd}</div></div>
+        <div class="kv"><div class="k">分类 CATEGORY</div><div class="v">${a.c.map(c => `<span style="color:${CAT_COLORS[c]}">${c}（${CAT_ZH[c]||""}）</span>`).join("、")}</div></div>
+        <div class="kv"><div class="k">架构 ARCHITECTURE</div><div class="v">arm64（aarch64）</div></div>
+      </div>
+    </div>
+
+    <div class="m-section">
+      <h3>${ic("lock")}权限 · Permissions</h3>
+      <div class="perm-list">${permHtml}</div>
+    </div>
+
+    ${a.shots.length ? `<div class="m-section">
+      <h3>${ic("camera")}截图 · Screenshots</h3>
+      <div class="shots">${a.shots.map(s => `<img loading="lazy" src="${s}" onclick="openLightbox('${s}')" alt="screenshot">`).join("")}</div>
+    </div>` : ""}
+
+    ${a.dep ? `<div class="m-section">
+      <h3>依赖 · Depends</h3>
+      <div class="dep">${a.dep}</div>
+    </div>` : ""}
+  `;
+  document.getElementById("overlay").classList.add("open");
+  document.body.style.overflow = "hidden";
+}
+function closeDetail() {
+  document.getElementById("overlay").classList.remove("open");
+  document.body.style.overflow = "";
+  currentApp = null;
+}
+function openLightbox(url) {
+  document.getElementById("lightboxImg").src = url;
+  document.getElementById("lightbox").classList.add("open");
+}
+
+// ---------- 服务器 API ----------
+async function api(method, path, body) {
+  const candidates = apiBaseTried !== null ? [apiBaseTried] : API_BASES;
+  let lastErr = null;
+  for (const base of candidates) {
+    try {
+      const res = await fetch(base + path, {
+        method,
+        headers: body ? {"Content-Type": "application/json"} : undefined,
+        body: body ? JSON.stringify(body) : undefined,
+      });
+      const data = await res.json();
+      if (data && typeof data === "object") {
+        apiBaseTried = base;
+        return data;
+      }
+      lastErr = new Error("响应不是 JSON");
+    } catch (e) {
+      lastErr = e;
+    }
+  }
+  apiBaseTried = null;    // 全部失败，下次重新探测
+  throw lastErr || new Error("服务器不可达");
+}
+
+function clog(line, cls) {
+  const box = document.getElementById("console");
+  const ts = new Date().toTimeString().slice(0, 8);
+  const div = document.createElement("div");
+  div.innerHTML = `<span class="ts">[${ts}]</span> <span class="${cls || ""}">${String(line).replace(/</g, "&lt;")}</span>`;
+  box.appendChild(div);
+  while (box.childNodes.length > 800) box.removeChild(box.firstChild);
+  box.scrollTop = box.scrollHeight;
+}
+function clearConsole() { document.getElementById("console").innerHTML = ""; }
+
+function setDeployStatus(text, cls, iconName) {
+  const el = document.getElementById("deployStatus");
+  if (el) {
+    el.innerHTML = (iconName ? ic(iconName) : "") + "<span>" + text + "</span>";
+    el.className = "deploy-status " + (cls || "");
+  }
+}
+
+function setServerPill(ok, text) {
+  const pill = document.getElementById("srvPill");
+  pill.className = "srv-pill " + (ok === true ? "on" : ok === false ? "off" : "");
+  document.getElementById("srvText").textContent = text;
+}
+
+async function runJob(path, body, onLine) {
+  const start = await api("POST", path, body);
+  if (!start.ok) throw new Error(start.error || "无法启动任务");
+  let since = 0;
+  for (;;) {
+    await new Promise(r => setTimeout(r, 700));
+    const st = await api("GET", `/api/job/${start.job_id}?since=${since}`);
+    since = st.next;
+    for (const line of st.lines) {
+      clog(line, line.includes("[错误]") ? "err" : (line.startsWith("$") ? "hl" : ""));
+      if (onLine) onLine(line);
+    }
+    if (st.status !== "running") return st;
+  }
+}
+
+async function ensureServer(force) {
+  if (serverOk === true && !force) return true;
+  try {
+    const st = await api("GET", "/api/status");
+    serverOk = !!st.ok;
+    if (serverOk) {
+      renderServerInfo(st);
+      setServerPill(true, "服务器在线");
+    }
+  } catch (e) {
+    serverOk = null;        // 失败不缓存，下次点击重试
+    setServerPill(false, "服务器未运行");
+  }
+  return serverOk === true;
+}
+
+const HINT_OFFLINE = `无法连接本地服务器（127.0.0.1:11020）。请在终端执行 <code>python3 server.py --port 11020</code>（或 <code>bash start.sh</code>）启动后重试。`;
+
+function renderServerInfo(st) {
+  document.getElementById("serverInfo").innerHTML = `
+    <div class="kv"><div class="k">注册表地址</div><div class="v">${st.registry_url}</div></div>
+    <div class="kv"><div class="k">本地注册表生成时间</div><div class="v">${st.registry_generated_at || "—"}</div></div>
+    <div class="kv"><div class="k">ADB</div><div class="v">${st.adb} ${st.adb_exists ? `<span class="ok-text">${ic("check")}</span>` : `<span class="err-text">${ic("x")}</span>`}</div></div>
+    <div class="kv"><div class="k">SSH 目标</div><div class="v">${st.ssh_target}</div></div>
+    <div class="kv"><div class="k">DEB 缓存</div><div class="v">${st.deb_cache.count} 个 / ${fmtSize(st.deb_cache.bytes)}</div></div>
+    <div class="kv"><div class="k">网页模板</div><div class="v">${st.template}</div></div>`;
+}
+
+// ---------- 面板：ADB ----------
+async function checkAdb() {
+  const hint = document.getElementById("adbHint");
+  hint.innerHTML = `${ic("spinner", "spin")}检查中…`;
+  hint.className = "deploy-status busy";
+  if (!(await ensureServer())) {
+    hint.className = "deploy-status err";
+    hint.innerHTML = ic("x") + "<span>" + HINT_OFFLINE + "</span>";
+    return;
+  }
+  try {
+    const r = await api("GET", "/api/adb/devices");
+    const box = document.getElementById("adbResult");
+    if (!r.ok) {
+      hint.className = "deploy-status err";
+      hint.innerHTML = ic("x") + "<span>" + (r.error || "adb 调用失败") + "</span>";
+      return;
+    }
+    hint.className = "deploy-status " + (r.devices.length ? "ok" : "busy");
+    hint.innerHTML = (r.devices.length ? ic("check") : ic("alert")) + `<span>${
+      r.devices.length
+        ? `发现 ${r.devices.length} 台设备（adb: ${r.adb}）`
+        : "没有检测到设备。请检查 USB 连接并在设备 Settings → Developer → ADB 开启。"
+    }</span>`;
+    box.innerHTML = r.devices.map(d => `
+      <div class="device-row">
+        <span class="state-dot ${d.state === "device" ? "" : "off"}"></span>
+        <span class="serial">${d.serial}</span>
+        <span style="color:var(--ink-dim)">${d.state}${d.model ? " · " + d.model : ""}${d.product ? " · " + d.product : ""}</span>
+        ${d.state === "device" ? `<button class="btn small ${state.serial === d.serial ? "primary" : ""}"
+          onclick="pickSerial('${d.serial}')">${ic("check")}${state.serial === d.serial ? "已选为安装目标" : "选为安装目标"}</button>` : ""}
+      </div>`).join("") + (r.devices.length ? "" : `<pre class="console" style="height:auto">${(r.raw || "").replace(/</g, "&lt;")}</pre>`);
+  } catch (e) {
+    hint.className = "deploy-status err";
+    hint.innerHTML = ic("x") + "<span>请求失败: " + e.message + "</span>";
+  }
+}
+function pickSerial(serial) {
+  state.serial = (state.serial === serial) ? "" : serial;
+  clog(state.serial ? `ADB 安装目标已选: ${state.serial}` : "ADB 安装目标: 自动（默认设备）");
+  checkAdb();
+}
+
+// ---------- 面板：仓库更新 ----------
+async function checkUpdates() {
+  const box = document.getElementById("updateResult");
+  box.innerHTML = `<div class="upd-line">${ic("spinner", "spin")}检查中…</div>`;
+  if (!(await ensureServer())) {
+    box.innerHTML = `<div class="upd-line rem">${ic("x")}<span>${HINT_OFFLINE}</span></div>`;
+    return;
+  }
+  try {
+    const d = await api("GET", "/api/registry/check");
+    if (!d.ok) {
+      box.innerHTML = `<div class="upd-line rem">${ic("x")}<span>${d.error}</span></div>`;
+      return;
+    }
+    let html = `
+      <div class="upd-line">本地注册表: <b>${d.local_generated_at || "（无）"}</b>（${d.local_count} 个应用）</div>
+      <div class="upd-line">远程注册表: <b>${d.remote_generated_at || "（无）"}</b>（${d.remote_count} 个应用）</div>`;
+    if (!d.has_changes) {
+      html += `<div class="upd-line new">${ic("check")}已是最新，无新增 / 升级 / 移除。</div>`;
+    } else {
+      html += `<div class="upd-line"><span class="badge b-new">新</span>新增 ${d.added.length}
+        <span class="badge b-upd">升</span>升级 ${d.updated.length}
+        <span class="badge b-rem">删</span>移除 ${d.removed.length}</div>`;
+      html += d.added.slice(0, 15).map(a => `<div class="upd-line new"><span class="badge b-new">新</span>${a.title} ${a.version}</div>`).join("");
+      html += d.updated.slice(0, 15).map(a => `<div class="upd-line upd"><span class="badge b-upd">升</span>${a.title}: ${a.old} → ${a.new}</div>`).join("");
+      html += d.removed.slice(0, 10).map(a => `<div class="upd-line rem"><span class="badge b-rem">删</span>${a.title} ${a.version}</div>`).join("");
+      html += `<div class="upd-line" style="color:var(--ink-faint)">点击「同步注册表并刷新网页」应用变更。</div>`;
+    }
+    box.innerHTML = html;
+  } catch (e) {
+    box.innerHTML = `<div class="upd-line rem">${ic("x")}<span>请求失败: ${e.message}</span></div>`;
+  }
+}
+
+async function refreshRegistry() {
+  if (!(await ensureServer())) {
+    openPanel();
+    document.getElementById("updateResult").innerHTML =
+      `<div class="upd-line rem">${ic("x")}<span>${HINT_OFFLINE}</span></div>`;
+    return;
+  }
+  clog("开始同步注册表…", "hl");
+  openPanel();
+  try {
+    const st = await runJob("/api/registry/refresh", {});
+    if (st.status === "done") {
+      clog("注册表同步完成，即将刷新页面…", "hl");
+      setTimeout(() => location.reload(), 1500);
+    } else {
+      clog("注册表同步失败，见上方日志", "err");
+    }
+  } catch (e) {
+    clog("注册表同步失败: " + e.message, "err");
+  }
+}
+
+// ---------- 面板：DEB 缓存 ----------
+async function listDebs() {
+  if (!(await ensureServer())) { clog(HINT_OFFLINE, "err"); return; }
+  try {
+    const r = await api("GET", "/api/debs");
+    if (!r.debs.length) { clog("DEB 缓存为空"); return; }
+    clog(`DEB 缓存（${r.debs.length} 个）:`, "hl");
+    r.debs.forEach(d => clog(`  ${d.file}  ${fmtSize(d.size)}`));
+  } catch (e) {
+    clog("查询失败: " + e.message, "err");
+  }
+}
+
+async function clearDebs() {
+  if (!(await ensureServer())) { clog(HINT_OFFLINE, "err"); return; }
+  if (!confirm("确定清理全部 DEB 缓存？（下次安装会重新下载）")) return;
+  try {
+    const r = await api("POST", "/api/deb/clear", {});
+    if (!r.ok) { clog("清理失败: " + (r.error || ""), "err"); return; }
+    clog(`DEB 缓存已清理：删除 ${r.removed} 个文件，释放 ${fmtSize(r.freed_bytes)}`, "hl");
+    showToast(`DEB 缓存已清理，释放 ${fmtSize(r.freed_bytes)}`, "ok");
+    ensureServer(true);
+  } catch (e) {
+    clog("清理失败: " + e.message, "err");
+  }
+}
+
+// ---------- 下载量 ----------
+async function refreshDownloads(force) {
+  try {
+    const r = await api("GET", "/api/downloads" + (force ? "?refresh=1" : ""));
+    if (r.ok) {
+      DL = { counts: r.counts || {}, total: r.total || 0, fetched_at: r.fetched_at || "" };
+      buildStats();
+      render();
+      if (force) {
+        const t = `下载量数据已更新（${Object.keys(DL.counts).length} 个包，累计 ${fmtCount(DL.total)} 次）`;
+        clog(t, "hl"); showToast(t, "ok");
+      }
+      return;
+    }
+    if (force) { clog("下载量获取失败: " + (r.error || ""), "err"); }
+  } catch (e) {
+    if (force) { clog("下载量获取失败: " + e.message, "err"); }
+  }
+}
+
+// ---------- 面板：SSH 设置 ----------
+function setSshHint(text, cls) {
+  const el = document.getElementById("sshHint");
+  if (el) {
+    el.innerHTML = text;
+    el.className = "deploy-status " + (cls || "");
+  }
+}
+async function loadSsh() {
+  try {
+    const r = await api("GET", "/api/settings");
+    if (r.ok) {
+      document.getElementById("sshHost").value = r.ssh_host || "";
+      document.getElementById("sshUser").value = r.ssh_user || "";
+      document.getElementById("sshPass").value = r.ssh_pass || "";
+    }
+  } catch (e) { /* 面板打开时静默失败，保存时再报错 */ }
+}
+async function saveSsh() {
+  const body = {
+    ssh_host: document.getElementById("sshHost").value.trim(),
+    ssh_user: document.getElementById("sshUser").value.trim(),
+    ssh_pass: document.getElementById("sshPass").value,
+  };
+  if (!(await ensureServer())) { setSshHint(HINT_OFFLINE, "err"); return; }
+  try {
+    const r = await api("POST", "/api/settings", body);
+    if (!r.ok) { setSshHint("保存失败: " + (r.error || ""), "err"); return; }
+    setSshHint(`已保存并持久化到 settings.json：${r.ssh_user}@${r.ssh_host}`, "ok");
+    showToast(`SSH 设置已保存：${r.ssh_user}@${r.ssh_host}`, "ok");
+    ensureServer(true);
+  } catch (e) {
+    setSshHint("保存失败: " + e.message, "err");
+  }
+}
+async function testSsh() {
+  const body = {
+    ssh_host: document.getElementById("sshHost").value.trim(),
+    ssh_user: document.getElementById("sshUser").value.trim(),
+    ssh_pass: document.getElementById("sshPass").value,
+  };
+  setSshHint(`${ic("spinner", "spin")}正在测试连接…`, "busy");
+  if (!(await ensureServer())) { setSshHint(HINT_OFFLINE, "err"); return; }
+  try {
+    const r = await api("POST", "/api/ssh/test", body);
+    if (r.ok) {
+      setSshHint(`连接成功：${r.target}<br><span style="font-family:monospace">${(r.output || "").replace(/</g, "&lt;")}</span>`, "ok");
+    } else {
+      setSshHint(`连接失败：${r.error || r.output || "未知错误"}`, "err");
+    }
+  } catch (e) {
+    setSshHint("测试失败: " + e.message, "err");
+  }
+}
+
+// ---------- 提示气泡 ----------
+let toastTimer = null;
+function showToast(text, cls) {
+  let el = document.getElementById("toast");
+  if (!el) {
+    el = document.createElement("div");
+    el.id = "toast";
+    document.body.appendChild(el);
+  }
+  el.textContent = text;
+  el.className = "toast show " + (cls || "");
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.className = "toast " + (cls || ""); }, 6000);
+}
+
+// ---------- 部署动作 ----------
+async function deploy(kind) {
+  if (!currentApp) return;
+  const a = currentApp;
+  if (!(await ensureServer())) {
+    setDeployStatus(HINT_OFFLINE, "err", "x");
+    openPanel();
+    return;
+  }
+  const filename = (a.dl.split("/").pop() || (a.pkg + "_" + a.v + "_arm64.deb"));
+  const body = { url: a.dl, md5: a.md5, filename, serial: state.serial };
+  const labels = { download: "下载 DEB", adb: "ADB 推送安装", ssh: "SSH 安装" };
+  const paths = { download: "/api/deb/download", adb: "/api/install/adb", ssh: "/api/install/ssh" };
+  const btns = ["btnDl", "btnAdb", "btnSsh"].map(id => document.getElementById(id));
+  btns.forEach(b => { if (b) b.disabled = true; });
+  setDeployStatus(`正在${labels[kind]}：${a.t} v${a.v} …（日志见「设备与部署」面板）`, "busy", "spinner");
+  const sp = document.querySelector("#deployStatus .ic");
+  if (sp) sp.classList.add("spin");
+  clog(`>>> ${labels[kind]}: ${a.t} v${a.v} (${filename})`, "hl");
+  try {
+    const st = await runJob(paths[kind], body);
+    if (st.status === "done") {
+      const target = st.result && st.result.target ? ` → ${st.result.target}` : "";
+      const msg = `${labels[kind]}成功：${filename}${target}${st.result && st.result.size ? "（" + fmtSize(st.result.size) + "）" : ""}`;
+      setDeployStatus(msg, "ok", "check");
+      clog(`<<< ${msg}`, "hl");
+      showToast(msg, "ok");
+    } else {
+      const err = st.error || (st.lines || []).filter(l => l.includes("[错误]")).pop() ||
+                  "未知错误，请查看部署日志";
+      const msg = `${labels[kind]}失败：${err}`;
+      setDeployStatus(msg, "err", "x");
+      clog(`<<< ${msg}`, "err");
+      showToast(msg, "err");
+    }
+  } catch (e) {
+    setDeployStatus(`${labels[kind]}失败: ${e.message}`, "err", "x");
+    clog(`<<< ${labels[kind]}失败: ${e.message}`, "err");
+    showToast(`${labels[kind]}失败: ${e.message}`, "err");
+  } finally {
+    btns.forEach(b => { if (b) b.disabled = false; });
+  }
+}
+
+// ---------- 弹窗开关 ----------
+function openPanel() {
+  document.getElementById("panelOverlay").classList.add("open");
+  document.body.style.overflow = "hidden";
+  ensureServer();
+  loadSsh();
+}
+function closePanel() {
+  document.getElementById("panelOverlay").classList.remove("open");
+  document.body.style.overflow = "";
+}
+
+document.getElementById("overlay").addEventListener("click", e => {
+  if (e.target.id === "overlay") closeDetail();
+});
+document.getElementById("panelOverlay").addEventListener("click", e => {
+  if (e.target.id === "panelOverlay") closePanel();
+});
+document.getElementById("lightbox").addEventListener("click", e =>
+  e.currentTarget.classList.remove("open"));
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") {
+    document.getElementById("lightbox").classList.remove("open");
+    closeDetail();
+    closePanel();
+  }
+});
+
+// ---------- 事件 ----------
+let searchTimer = null;
+document.getElementById("search").addEventListener("input", e => {
+  const v = e.target.value.trim();
+  if (searchTimer) clearTimeout(searchTimer);
+  searchTimer = setTimeout(() => { state.query = v; render(); }, 150);   // 防抖：减轻输入时渲染压力
+});
+document.getElementById("sort").addEventListener("change", e => {
+  state.sort = e.target.value;
+  render();
+});
+document.getElementById("scope").addEventListener("change", e => {
+  state.scope = e.target.value;
+  render();
+});
+
+buildStats();
+buildChips();
+buildPermChips();
+render();
+ensureServer();
+refreshDownloads(false);
+</script>
+</body>
+</html>
