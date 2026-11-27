@@ -102,6 +102,7 @@
   .badge.b-new { background: #12351f; color: var(--ok); border: 1px solid #1f5c35; }
   .badge.b-upd { background: #3a2e10; color: var(--warn); border: 1px solid #5c4a1a; }
   .badge.b-rem { background: #3a1518; color: var(--err); border: 1px solid #5c252a; }
+  .badge.b-meta { background: #16283f; color: var(--accent); border: 1px solid #274a72; }
   .ok-text { color: var(--ok); }
   .warn-text { color: var(--warn); }
   .err-text { color: var(--err); }
@@ -638,8 +639,9 @@ const I18N = {
     logSyncStart: "开始同步注册表…", logSyncDone: "注册表同步完成，即将刷新页面…",
     logSyncFail: "注册表同步失败",
     updChecking: "检查中…", updLocal: "本地注册表", updRemote: "远程注册表",
-    updLatest: "已是最新，无新增 / 升级 / 移除。",
-    updAdded: "新增", updUpdated: "升级", updRemoved: "移除",
+    updLatest: "已是最新，无新增 / 升级 / 信息更新 / 移除。",
+    updAdded: "新增", updUpdated: "升级", updRemoved: "移除", updMeta: "信息更新",
+    updMetaHint: "（版本未变，仅描述/截图等更新——「最近更新」排序会包含这些应用）",
     updApply: "点击「同步注册表并刷新网页」应用变更。",
     toastSaved: (s) => `设置已保存：${s}`, toastCleared: (s) => `DEB 缓存已清理，释放 ${s}`,
     toastFavOn: (c) => `已收藏 ${c}`, toastFavOff: (c) => `已取消收藏 ${c}`,
@@ -712,8 +714,9 @@ const I18N = {
     logSyncStart: "Syncing registry…", logSyncDone: "Registry synced, reloading page…",
     logSyncFail: "Registry sync failed",
     updChecking: "Checking…", updLocal: "Local registry", updRemote: "Remote registry",
-    updLatest: "Already up to date — no additions / updates / removals.",
-    updAdded: "Added", updUpdated: "Updated", updRemoved: "Removed",
+    updLatest: "Already up to date — no additions / updates / metadata edits / removals.",
+    updAdded: "Added", updUpdated: "Updated", updRemoved: "Removed", updMeta: "Metadata",
+    updMetaHint: "(version unchanged, description/screenshots edited — shown in “recently updated” sort)",
     updApply: "Click “Sync registry & reload” to apply changes.",
     toastSaved: (s) => `Settings saved: ${s}`, toastCleared: (s) => `DEB cache cleared, ${s} freed`,
     toastFavOn: (c) => `Favorited ${c}`, toastFavOff: (c) => `Removed ${c} from favorites`,
@@ -723,7 +726,7 @@ const I18N = {
 Object.assign(I18N.zh, {
   perms: { network: "网络", microphone: "麦克风", camera: "摄像头", additional_hardware: "附加硬件",
            background_service: "后台服务", imu: "IMU 传感器", external_display: "外接显示" },
-  badgeNew: "新", badgeUpd: "升", badgeRem: "删",
+  badgeNew: "新", badgeUpd: "升", badgeRem: "删", badgeMeta: "改",
   adbCallFail: "adb 调用失败", saveFail: "保存失败: ", testFail: "测试失败: ",
   savedMsg: (u, h) => `已保存并持久化到 settings.json：${u}@${h}`,
   confirmClearDebs: "确定清理全部 DEB 缓存？（下次安装会重新下载）",
@@ -734,7 +737,7 @@ Object.assign(I18N.zh, {
 Object.assign(I18N.en, {
   perms: { network: "Network", microphone: "Microphone", camera: "Camera", additional_hardware: "Additional hardware",
            background_service: "Background service", imu: "IMU sensor", external_display: "External display" },
-  badgeNew: "ADD", badgeUpd: "UPD", badgeRem: "DEL",
+  badgeNew: "ADD", badgeUpd: "UPD", badgeRem: "DEL", badgeMeta: "EDIT",
   adbCallFail: "adb call failed", saveFail: "Save failed: ", testFail: "Test failed: ",
   savedMsg: (u, h) => `Saved & persisted to settings.json: ${u}@${h}`,
   confirmClearDebs: "Clear the whole DEB cache? (it will be re-downloaded on next install)",
@@ -810,6 +813,13 @@ function fmtSize(b) {
   if (b >= 1e9) return (b/1e9).toFixed(2) + " GB";
   if (b >= 1e6) return (b/1e6).toFixed(1) + " MB";
   return Math.round(b/1000) + " KB";
+}
+// 时间戳（epoch 秒）→ 本地时区日期 YYYY-MM-DD；无时间戳时回退旧的日期字符串
+function fmtDate(ts, fallback) {
+  if (!ts) return fallback || "—";
+  const d = new Date(ts * 1000);
+  const p = n => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
 }
 function fmtCount(n) {
   if (n == null) return "—";
@@ -893,8 +903,8 @@ function filtered() {
   });
   const cmp = {
     name: (x, y) => x.t.localeCompare(y.t),
-    updated: (x, y) => y.upd.localeCompare(x.upd),
-    published: (x, y) => y.pub.localeCompare(x.pub),
+    updated: (x, y) => (y.updTs || 0) - (x.updTs || 0) || x.t.localeCompare(y.t),
+    published: (x, y) => (y.pubTs || 0) - (x.pubTs || 0) || x.t.localeCompare(y.t),
     downloads: (x, y) => (dlCount(y) || 0) - (dlCount(x) || 0) || x.t.localeCompare(y.t),
     size: (x, y) => y.sz - x.sz,
     sizeAsc: (x, y) => x.sz - y.sz,
@@ -941,7 +951,7 @@ function render() {
         <span class="ver">v${a.v}</span>
         <span title="${t("dlTip")}">${ic("download")} ${fmtCount(dlCount(a))}</span>
         <span>${fmtSize(a.sz)}</span>
-        <span>${t("updated")} ${a.upd}</span>
+        <span>${t("updated")} ${fmtDate(a.updTs, a.upd)}</span>
       </div>
     </div>`).join("");
   grid.querySelectorAll(".app-card").forEach(el =>
@@ -999,8 +1009,8 @@ function openDetail(i) {
         <div class="kv"><div class="k">${t("kvSize")}</div><div class="v">${fmtSize(a.sz)} (${a.sz.toLocaleString()} bytes)</div></div>
         <div class="kv"><div class="k">${t("kvDl")}</div><div class="v">${ic("download")} ${fmtCount(dlCount(a))} <span style="font-size:11px;color:var(--ink-faint)">GitHub Release</span></div></div>
         <div class="kv"><div class="k">${t("kvLic")}</div><div class="v">${a.lic || "—"}</div></div>
-        <div class="kv"><div class="k">${t("kvPub")}</div><div class="v">${a.pub}</div></div>
-        <div class="kv"><div class="k">${t("kvUpd")}</div><div class="v">${a.upd}</div></div>
+        <div class="kv"><div class="k">${t("kvPub")}</div><div class="v">${fmtDate(a.pubTs, a.pub)}</div></div>
+        <div class="kv"><div class="k">${t("kvUpd")}</div><div class="v">${fmtDate(a.updTs, a.upd)}</div></div>
         <div class="kv"><div class="k">${t("kvCat")}</div><div class="v">${a.c.map(c => `<span style="color:${CAT_COLORS[c]}">${c}</span>`).join(lang === "en" ? ", " : "、")}</div></div>
         <div class="kv"><div class="k">${t("kvArch")}</div><div class="v">arm64（aarch64）</div></div>
       </div>
@@ -1193,10 +1203,13 @@ async function checkUpdates() {
     } else {
       html += `<div class="upd-line"><span class="badge b-new">${t("badgeNew")}</span>${t("updAdded")} ${d.added.length}
         <span class="badge b-upd">${t("badgeUpd")}</span>${t("updUpdated")} ${d.updated.length}
+        <span class="badge b-meta">${t("badgeMeta")}</span>${t("updMeta")} ${(d.meta || []).length}
         <span class="badge b-rem">${t("badgeRem")}</span>${t("updRemoved")} ${d.removed.length}</div>`;
       html += d.added.slice(0, 15).map(a => `<div class="upd-line new"><span class="badge b-new">${t("badgeNew")}</span>${a.title} ${a.version}</div>`).join("");
       html += d.updated.slice(0, 15).map(a => `<div class="upd-line upd"><span class="badge b-upd">${t("badgeUpd")}</span>${a.title}: ${a.old} → ${a.new}</div>`).join("");
+      html += (d.meta || []).slice(0, 10).map(a => `<div class="upd-line" style="color:var(--ink-dim)"><span class="badge b-meta">${t("badgeMeta")}</span>${a.title} ${a.version}</div>`).join("");
       html += d.removed.slice(0, 10).map(a => `<div class="upd-line rem"><span class="badge b-rem">${t("badgeRem")}</span>${a.title} ${a.version}</div>`).join("");
+      if ((d.meta || []).length) html += `<div class="upd-line" style="color:var(--ink-faint);font-size:12px">${t("updMetaHint")}</div>`;
       html += `<div class="upd-line" style="color:var(--ink-faint)">${t("updApply")}</div>`;
     }
     box.innerHTML = html;

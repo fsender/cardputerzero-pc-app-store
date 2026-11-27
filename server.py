@@ -38,6 +38,7 @@ import os
 import shutil
 import subprocess
 import threading
+from datetime import datetime, timezone
 import time
 import urllib.request
 import uuid
@@ -215,6 +216,12 @@ def registry_diff(old, new):
                 "new": a.get("version")}
                for u, a in new_map.items()
                if u in old_map and old_map[u].get("version") != a.get("version")]
+    # 仅元数据更新：版本没变但 updated_at 变了（描述/截图/分类等改动）
+    meta = [{"title": a.get("title"), "version": a.get("version"),
+             "old": old_map[u].get("updated_at", ""), "new": a.get("updated_at", "")}
+            for u, a in new_map.items()
+            if u in old_map and old_map[u].get("version") == a.get("version")
+            and old_map[u].get("updated_at") != a.get("updated_at")]
     removed = [{"title": old_map[u].get("title"), "version": old_map[u].get("version")}
                for u in old_map if u not in new_map]
     return {
@@ -224,11 +231,32 @@ def registry_diff(old, new):
         "remote_count": len(new_map),
         "added": added,
         "updated": updated,
+        "meta": meta,
         "removed": removed,
-        "has_changes": bool(added or updated or removed),
+        "has_changes": bool(added or updated or meta or removed),
     }
 
 # ---------------------------------------------------------------- 网页构建
+
+
+def parse_ts(v):
+    """把注册表里格式不一的时间戳（+00:00 / +08:00 / ...Z）统一成 epoch 秒；
+    解析失败返回 None。"""
+    if not v:
+        return None
+    s = str(v).strip()
+    if s.endswith("Z"):
+        s = s[:-1] + "+00:00"
+    try:
+        dt = datetime.fromisoformat(s)
+    except ValueError:
+        try:
+            dt = datetime.fromisoformat(s[:19])
+        except ValueError:
+            return None
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=timezone.utc)
+    return int(dt.timestamp())
 
 
 def extract_apps(registry):
@@ -250,6 +278,8 @@ def extract_apps(registry):
             "v": a.get("version", ""),
             "pub": (a.get("published_at") or "")[:10],
             "upd": (a.get("updated_at") or "")[:10],
+            "pubTs": parse_ts(a.get("published_at")),
+            "updTs": parse_ts(a.get("updated_at")),
             "lic": a.get("license", ""),
             "src": a.get("source_repo", ""),
             "pkg": dl.get("package", ""),
@@ -290,12 +320,15 @@ def job_registry_refresh(job, _args):
         json.dump(new, f, ensure_ascii=False, indent=1)
     jlog(job, "注册表已更新: %s -> %s" % (diff["local_generated_at"] or "(空)",
                                         diff["remote_generated_at"]))
-    jlog(job, "新增 %d · 升级 %d · 移除 %d" %
-         (len(diff["added"]), len(diff["updated"]), len(diff["removed"])))
+    jlog(job, "新增 %d · 升级 %d · 信息更新 %d · 移除 %d" %
+         (len(diff["added"]), len(diff["updated"]), len(diff.get("meta", [])),
+          len(diff["removed"])))
     for a in diff["added"][:20]:
         jlog(job, "  [新增] %s %s" % (a["title"], a["version"]))
     for a in diff["updated"][:20]:
         jlog(job, "  [升级] %s %s -> %s" % (a["title"], a["old"], a["new"]))
+    for a in diff.get("meta", [])[:20]:
+        jlog(job, "  [信息] %s %s（版本未变）" % (a["title"], a["version"]))
     stats = build_artifacts(new)
     jlog(job, "网页已重建: %d 个应用" % stats["apps"])
     job["result"] = dict(diff, **stats)
@@ -535,7 +568,7 @@ def job_install_ssh(job, args):
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "cz-apps/1.0.3"
+    server_version = "cz-apps/1.0.4"
 
     def log_message(self, fmt, *args):     # 静默访问日志
         pass
