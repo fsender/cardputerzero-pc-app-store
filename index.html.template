@@ -767,6 +767,27 @@ function setLang(v) {
   if (currentApp) { const i = APPS.indexOf(currentApp); closeDetail(); openDetail(i); }
 }
 
+// ---------- 应用文案本地化（app-builder.json 的 store.locales / i18n） ----------
+// 中文界面：zh-CN → zh；英文界面：en-US → en；逐字段回退默认文案
+function esc(s) {
+  return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+function locPick(a, f, def) {
+  const chain = (lang === "en") ? ["en-US", "en"] : ["zh-CN", "zh"];
+  for (const k of chain) {
+    const v = a.loc && a.loc[k] && a.loc[k][f];
+    if (v) return esc(v);
+  }
+  return esc(def);
+}
+const appT = (a) => locPick(a, "t", a.t);
+const appS = (a) => locPick(a, "s", a.s);
+const appD = (a) => locPick(a, "d", a.d);
+function locHay(a, f) {
+  return Object.values(a.loc || {}).map(v => v[f] || "").join(" ");
+}
+
 // API 地址自动探测：优先同源相对路径，失败自动回退到绝对地址。
 // 兼容三种打开方式：http://127.0.0.1:11020 直开、file:// 双击、
 // 以及 DSH 侧边栏预览（blob: URL + 沙箱不透明源，相对路径不可用）。
@@ -840,7 +861,7 @@ function buildStats() {
     [cats.size, t("stCats")],
     [authors.size, t("stDevs")],
     [fmtSize(size), t("stSize")],
-    [APPS.filter(a => a.zh).length, t("stZh")],
+    [APPS.filter(a => a.loc && (a.loc["zh-CN"] || a.loc["zh"])).length, t("stZh")],
     [new Set(APPS.map(a => a.pkg)).size, t("stDeb")],
     [fmtCount(DL.total), t("stDl")],
   ];
@@ -885,11 +906,13 @@ function matchQuery(a, q) {
   q = q.toLowerCase();
   let hay;
   switch (state.scope) {
-    case "name":   hay = a.t + " " + a.zh; break;
-    case "desc":   hay = a.s + " " + a.zs + " " + a.d; break;
+    case "name":   hay = a.t + " " + appT(a) + " " + locHay(a, "t"); break;
+    case "desc":   hay = a.s + " " + a.d + " " + appS(a) + " " + appD(a) + " " +
+                         locHay(a, "s") + " " + locHay(a, "d"); break;
     case "author": hay = a.au + " " + a.gh; break;
     case "pkg":    hay = a.pkg + " " + (a.sc || ""); break;
-    default:       hay = a.t + " " + a.zh + " " + a.s + " " + a.zs + " " + a.d + " " +
+    default:       hay = a.t + " " + a.s + " " + a.d + " " + appT(a) + " " + appS(a) + " " + appD(a) + " " +
+                         locHay(a, "t") + " " + locHay(a, "s") + " " + locHay(a, "d") + " " +
                          a.au + " " + a.gh + " " + a.pkg + " " + a.c.join(" ") + " " + (a.sc || "");
   }
   return hay.toLowerCase().includes(q);
@@ -936,12 +959,12 @@ function render() {
       <div class="app-head">
         ${a.icon ? `<img class="app-icon" loading="lazy" src="${a.icon}" onerror="this.outerHTML='<div class=\\'app-icon ph\\' style=\\'background:${CAT_COLORS[a.c[0]]||'#4da3ff'}\\'>${a.t[0].toUpperCase()}</div>'">` : placeholderIcon(a, "")}
         <div style="min-width:0">
-          <div class="app-title">${a.t}</div>
-          ${a.zh && a.zh !== a.t ? `<div class="app-zh">${a.zh}</div>` : ""}
+          <div class="app-title">${appT(a)}</div>
+          ${appT(a) !== esc(a.t) ? `<div class="app-zh">${esc(a.t)}</div>` : ""}
           <div class="app-author">by ${a.au} · v${a.v}</div>
         </div>
       </div>
-      <div class="app-summary">${a.s}</div>
+      <div class="app-summary">${appS(a)}</div>
       <div class="tags">
         ${a.c.map(c => `<span class="tag" style="background:${CAT_COLORS[c]}22;color:${CAT_COLORS[c]};border-color:${CAT_COLORS[c]}55">${c}</span>`).join("")}
         ${a.p.slice(0,3).map(p => `<span class="tag perm" title="${permName(p)}">${ic(PERM_ICON[p] || "lock")} ${permName(p)}</span>`).join("")}
@@ -973,9 +996,9 @@ function openDetail(i) {
     <div class="m-head">
       ${a.icon ? `<img class="m-icon" src="${a.icon}" onerror="this.style.display='none'">` : ""}
       <div style="flex:1;min-width:0">
-        <div class="m-title">${a.t}</div>
-        ${a.zh && a.zh !== a.t ? `<div class="m-zh">${a.zh}</div>` : ""}
-        <div class="m-sub">${a.s}</div>
+        <div class="m-title">${appT(a)}</div>
+        ${appT(a) !== esc(a.t) ? `<div class="m-zh">${esc(a.t)}</div>` : ""}
+        <div class="m-sub">${appS(a)}</div>
         <div class="m-sub" style="margin-top:7px">by <b>${a.au}</b>${a.gh ? ` · <a href="https://github.com/${a.gh}" target="_blank" rel="noopener">@${a.gh}</a>` : ""}</div>
         <div class="m-links">
           ${a.src ? `<a href="${a.src}" target="_blank" rel="noopener">${ic("code")}${t("linkSrc")}</a>` : ""}
@@ -998,7 +1021,7 @@ function openDetail(i) {
 
     <div class="m-section">
       <h3>${t("secDesc")}</h3>
-      <div class="m-desc">${a.d}</div>
+      <div class="m-desc">${appD(a)}</div>
     </div>
 
     <div class="m-section">

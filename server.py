@@ -216,12 +216,21 @@ def registry_diff(old, new):
                 "new": a.get("version")}
                for u, a in new_map.items()
                if u in old_map and old_map[u].get("version") != a.get("version")]
-    # 仅元数据更新：版本没变但 updated_at 变了（描述/截图/分类等改动）
-    meta = [{"title": a.get("title"), "version": a.get("version"),
-             "old": old_map[u].get("updated_at", ""), "new": a.get("updated_at", "")}
-            for u, a in new_map.items()
-            if u in old_map and old_map[u].get("version") == a.get("version")
-            and old_map[u].get("updated_at") != a.get("updated_at")]
+    # 仅元数据更新：版本没变但 updated_at 变了（描述/截图/分类等改动）。
+    # 两侧时间戳都必须是真实时间（非生成器回填值），否则跳过——
+    # 否则 Okou 这类每次重建都被回填 generated_at 的条目会永远误报。
+    gen_old = parse_ts(old.get("generated_at"))
+    gen_new = parse_ts(new.get("generated_at"))
+    meta = []
+    for u, a in new_map.items():
+        if u not in old_map or old_map[u].get("version") != a.get("version"):
+            continue
+        ts_old = real_ts(old_map[u].get("updated_at"), gen_old)
+        ts_new = real_ts(a.get("updated_at"), gen_new)
+        if ts_old is not None and ts_new is not None and ts_old != ts_new:
+            meta.append({"title": a.get("title"), "version": a.get("version"),
+                         "old": old_map[u].get("updated_at", ""),
+                         "new": a.get("updated_at", "")})
     removed = [{"title": old_map[u].get("title"), "version": old_map[u].get("version")}
                for u in old_map if u not in new_map]
     return {
@@ -259,27 +268,57 @@ def parse_ts(v):
     return int(dt.timestamp())
 
 
+def real_ts(value, gen_ts):
+    """带防御的时间戳：若 ts >= 注册表生成时刻，必为上游生成器回填的假时间
+    （如 Okou 每次重建都被回填为 generated_at），返回 None 视为"时间未知"。"""
+    ts = parse_ts(value)
+    if ts is not None and gen_ts is not None and ts >= gen_ts:
+        return None
+    return ts
+
+
+def disp_date(raw, ts):
+    """展示用日期：真实时间戳保留原日期字符串；生成器回填的假时间戳清空
+    （前端显示为"—"）；无法解析的时间戳保留原样兜底。"""
+    raw = raw or ""
+    if ts is not None or not raw or parse_ts(raw) is None:
+        return raw[:10]
+    return ""
+
+
 def extract_apps(registry):
+    gen_ts = parse_ts(registry.get("generated_at"))
     out = []
     for a in registry.get("apps", []):
-        i18n = a.get("i18n") or {}
-        zh = i18n.get("zh-CN", {}) or {}
+        i18n = a.get("i18n") or a.get("locales") or {}
         dl = a.get("download", {}) or {}
         author = a.get("author", {}) or {}
+        pub_raw = a.get("published_at") or ""
+        upd_raw = a.get("updated_at") or ""
+        pub_ts = real_ts(pub_raw, gen_ts)
+        upd_ts = real_ts(upd_raw, gen_ts)
+        # 本地化文案：app-builder.json 的 store.locales/i18n（zh-CN / zh / en / en-US / ja …）
+        loc = {}
+        for k, v in i18n.items():
+            if not isinstance(v, dict):
+                continue
+            e = {"t": v.get("title") or "", "s": v.get("summary") or "",
+                 "d": v.get("description") or ""}
+            if any(e.values()):
+                loc[k] = e
         out.append({
             "t": a.get("title", ""),
-            "zh": zh.get("title") or "",
-            "zs": zh.get("summary") or "",
+            "loc": loc,
             "s": a.get("summary", ""),
             "d": a.get("description", ""),
             "c": a.get("categories", []) or [],
             "au": author.get("display_name", ""),
             "gh": author.get("github", ""),
             "v": a.get("version", ""),
-            "pub": (a.get("published_at") or "")[:10],
-            "upd": (a.get("updated_at") or "")[:10],
-            "pubTs": parse_ts(a.get("published_at")),
-            "updTs": parse_ts(a.get("updated_at")),
+            "pub": disp_date(pub_raw, pub_ts),
+            "upd": disp_date(upd_raw, upd_ts),
+            "pubTs": pub_ts,
+            "updTs": upd_ts,
             "lic": a.get("license", ""),
             "src": a.get("source_repo", ""),
             "pkg": dl.get("package", ""),
@@ -568,7 +607,7 @@ def job_install_ssh(job, args):
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "cz-apps/1.0.4"
+    server_version = "cz-apps/1.1.0"
 
     def log_message(self, fmt, *args):     # 静默访问日志
         pass
